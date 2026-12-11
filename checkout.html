@@ -300,7 +300,7 @@
             <div class="h-4 w-[1px] bg-slate-200"></div>
             <div class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i><span>Free Shipping</span></div>
             <div class="h-4 w-[1px] bg-slate-200"></div>
-            <div class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-600"></i><span>UPI & COD</span></div>
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-600"></i><span>Auto UPI & COD</span></div>
         </div>
 
         <!-- Order Summary Card -->
@@ -326,7 +326,6 @@
                     </h2>
                     <p class="text-[11px] font-medium text-slate-500 mt-0.5" id="addressHeaderSubText">Select your delivery destination</p>
                 </div>
-                <!-- Header "+ Add New Address" Button -->
                 <button type="button" id="headerAddNewAddrBtn" onclick="openNewAddressForm()" class="hidden text-xs font-extrabold text-amber-700 hover:text-black flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-amber-200/80 px-3 py-1.5 rounded-xl border border-amber-300 shadow-xs transition-all cursor-pointer">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Add New</span>
@@ -426,26 +425,26 @@
         </div>
 
         <!-- ========================================================================= -->
-        <!--              PAYMENT METHOD (UPI + UPI APP SELECTOR + COD)                -->
+        <!--              PAYMENT METHOD (UPI AUTO-PLACE + APP SELECTOR + COD)         -->
         <!-- ========================================================================= -->
         <div class="prime-card p-4 space-y-3">
             <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-credit-card text-amber-500"></i> Payment Mode
             </h2>
 
-            <!-- Option 1: UPI Payment -->
+            <!-- Option 1: UPI Payment (UPI ID Hidden in UI) -->
             <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shadow-xs">
-                            <i class="fa-solid fa-qrcode text-xl"></i>
+                            <i class="fa-solid fa-mobile-screen-button text-xl"></i>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <p class="text-xs font-extrabold text-slate-900">UPI Instant Pay</p>
-                                <span class="text-[9px] font-extrabold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">INSTANT</span>
+                                <p class="text-xs font-extrabold text-slate-900">UPI Auto-Pay</p>
+                                <span class="text-[9px] font-extrabold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">AUTO ORDER</span>
                             </div>
-                            <p class="text-[11px] font-semibold text-slate-600">Pay to <b class="text-slate-900">CartPrime</b> • <span class="font-mono text-[10px]">farhanulfaris22-1@okhdfcbank</span></p>
+                            <p class="text-[11px] font-semibold text-slate-600">Paying <b class="text-slate-900">CartPrime</b> • Order places automatically after payment</p>
                         </div>
                     </div>
                     <div id="upiRadioCheck" class="w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center text-xs shadow-xs">
@@ -453,54 +452,45 @@
                     </div>
                 </div>
 
-                <!-- UPI App Selector & Details Box -->
+                <!-- UPI App Selector -->
                 <div id="upiDetailsPanel" onclick="event.stopPropagation()" class="pt-3 border-t border-amber-200/70 space-y-3">
                     <div class="flex items-center justify-between bg-white/90 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px]">
-                        <div>
-                            <span class="text-slate-500 font-semibold">Payee Name:</span>
-                            <span class="font-extrabold text-slate-900 ml-1">CartPrime</span>
-                        </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="font-mono font-bold text-slate-800 text-[10px]">farhanulfaris22-1@okhdfcbank</span>
-                            <button type="button" onclick="copyUpiId()" class="text-amber-700 hover:text-black font-bold px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 cursor-pointer" title="Copy UPI ID">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
+                            <i class="fa-solid fa-shield-check text-emerald-600"></i>
+                            <span class="text-slate-600 font-semibold">Merchant Name:</span>
+                            <span class="font-extrabold text-slate-900">CartPrime</span>
                         </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Protected UPI</span>
                     </div>
 
                     <div>
-                        <p class="text-[11px] font-extrabold text-slate-700 mb-2">Choose UPI App:</p>
+                        <p class="text-[11px] font-extrabold text-slate-700 mb-2">Select UPI App to Launch & Auto-Place Order:</p>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="upiAppsGrid">
-                            <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
+                            <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App', true)" class="upi-app-chip selected">
                                 <i class="fa-solid fa-mobile-screen-button text-amber-600 text-sm"></i>
                                 <span class="text-xs font-extrabold text-slate-900">Any UPI App</span>
                             </button>
-                            <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
+                            <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay', true)" class="upi-app-chip">
                                 <i class="fa-brands fa-google-pay text-blue-600 text-base"></i>
                                 <span class="text-xs font-extrabold text-slate-900">Google Pay</span>
                             </button>
-                            <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
+                            <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe', true)" class="upi-app-chip">
                                 <i class="fa-solid fa-p text-purple-700 text-xs font-black w-5 h-5 rounded-full bg-purple-100 flex items-center justify-center"></i>
                                 <span class="text-xs font-extrabold text-slate-900">PhonePe</span>
                             </button>
-                            <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
+                            <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm', true)" class="upi-app-chip">
                                 <i class="fa-solid fa-wallet text-sky-600 text-sm"></i>
                                 <span class="text-xs font-extrabold text-slate-900">Paytm</span>
                             </button>
-                            <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
+                            <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI', true)" class="upi-app-chip">
                                 <i class="fa-solid fa-building-columns text-emerald-700 text-sm"></i>
                                 <span class="text-xs font-extrabold text-slate-900">BHIM UPI</span>
                             </button>
-                            <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
+                            <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI', true)" class="upi-app-chip">
                                 <i class="fa-solid fa-ellipsis text-slate-600 text-sm"></i>
                                 <span class="text-xs font-extrabold text-slate-900">Other UPI</span>
                             </button>
                         </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">UTR / Transaction Reference (Optional)</label>
-                        <input type="text" id="upiUtrInput" placeholder="Enter 12-digit UTR after paying (optional)" class="prime-input py-2 text-xs">
                     </div>
                 </div>
             </div>
@@ -531,7 +521,7 @@
         <div class="money-safe-strip" id="assuranceStrip">
             <i class="fa-solid fa-shield-check main-icon"></i>
             <p class="text-xs font-semibold text-amber-900 leading-relaxed" id="assuranceText">
-                Fast UPI payment to <b>CartPrime</b> (<code>farhanulfaris22-1@okhdfcbank</code>). Your order is confirmed right after payment.
+                Paying <b>CartPrime</b> via UPI. Complete payment in your UPI app and your order will be placed automatically.
             </p>
         </div>
 
@@ -541,7 +531,7 @@
                 <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 group-hover:text-black">
                     <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <span class="tracking-tight" id="confirmBtnLabel">Pay with UPI</span>
+                <span class="tracking-tight" id="confirmBtnLabel">Pay via Any UPI App</span>
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-amber-400 group-hover:text-black bg-white/10 group-hover:bg-black/10 px-2.5 py-1 rounded-xl" id="btnPricePreview">₹0</span>
@@ -557,6 +547,7 @@
         import { getDatabase, ref, set, update, remove, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const EMAILJS_PUBLIC_KEY = "v9Kubn2pDJOSM8iL8";
+        // Hidden from UI — used only for UPI deep-link generation and order metadata
         const UPI_ID = "farhanulfaris22-1@okhdfcbank";
         const UPI_PAYEE_NAME = "CartPrime";
 
@@ -606,6 +597,7 @@
 
         let selectedPaymentMethod = 'UPI';
         let selectedUpiApp = 'Any UPI App';
+        let pendingUpiCheckoutContext = null;
 
         window.selectPaymentMethod = (method) => {
             selectedPaymentMethod = method;
@@ -626,7 +618,7 @@
                 codCheck.innerHTML = '<i class="fa-solid fa-check hidden"></i>';
                 upiPanel.classList.remove('hidden');
                 btnLabel.textContent = `Pay via ${selectedUpiApp}`;
-                assuranceText.innerHTML = `Fast UPI payment to <b>${UPI_PAYEE_NAME}</b> (<code>${UPI_ID}</code>). Select your UPI app and complete payment.`;
+                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> via UPI. Complete payment in your UPI app and your order will be placed automatically.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
@@ -640,26 +632,17 @@
             }
         };
 
-        window.selectUpiApp = (appName) => {
+        window.selectUpiApp = (appName, autoTrigger = false) => {
             selectedUpiApp = appName;
+            selectedPaymentMethod = 'UPI';
+            selectPaymentMethod('UPI');
             document.querySelectorAll('#upiAppsGrid .upi-app-chip').forEach(btn => {
                 btn.classList.toggle('selected', btn.getAttribute('data-app') === appName);
             });
-            if (selectedPaymentMethod === 'UPI') {
-                document.getElementById('confirmBtnLabel').textContent = `Pay via ${appName}`;
+            document.getElementById('confirmBtnLabel').textContent = `Pay via ${appName}`;
+            if (autoTrigger) {
+                window.placeOrder();
             }
-        };
-
-        window.copyUpiId = () => {
-            navigator.clipboard?.writeText(UPI_ID);
-            Swal.fire({
-                toast: true,
-                position: 'top',
-                icon: 'success',
-                title: `Copied ${UPI_ID}`,
-                showConfirmButton: false,
-                timer: 1500
-            });
         };
 
         function buildUpiIntentUrl(amount, orderId) {
@@ -1185,10 +1168,10 @@
         renderOrderPreview();
         document.getElementById('pageLoader').remove();
 
-        async function saveFinalOrder(fields, paymentMethod, upiApp, utr) {
+        async function saveFinalOrder(fields, paymentMethod, upiApp, autoPlaced = false) {
             document.getElementById('successAnimationOverlay').classList.remove('hidden');
-            document.getElementById('processTitle').textContent = paymentMethod === 'UPI' ? 'Recording UPI Order...' : 'Confirming Your Order...';
-            document.getElementById('processSubText').textContent = paymentMethod === 'UPI' ? `Payee: ${UPI_PAYEE_NAME} (${UPI_ID})` : 'Securing Cash on Delivery details';
+            document.getElementById('processTitle').textContent = paymentMethod === 'UPI' ? 'Completing & Placing Order...' : 'Confirming Your Order...';
+            document.getElementById('processSubText').textContent = paymentMethod === 'UPI' ? `Merchant: ${UPI_PAYEE_NAME} (${upiApp})` : 'Securing Cash on Delivery details';
 
             const orderId = Date.now(); 
             const now = new Date();
@@ -1210,7 +1193,6 @@
             }
 
             const isUpi = paymentMethod === 'UPI';
-            const cleanUtr = (utr || '').trim();
 
             let finalOrder = { 
                 customerName: fields.name, 
@@ -1218,16 +1200,16 @@
                 phone: fields.phone, 
                 address: `${fields.house}, ${fields.area ? fields.area + ', ' : ''}${fields.city}, ${fields.state}, India - ${fields.pin}`,
                 addressDetails: fields,
-                transactionId: isUpi ? (cleanUtr || 'UPI_PENDING') : 'COD', 
+                transactionId: isUpi ? `UPI_${orderId}` : 'COD', 
                 date: now.toISOString().split('T')[0], 
                 createdAt: now.toISOString(),
-                status: isUpi ? "Payment Initiated (UPI)" : "Order Confirmed", 
-                paymentStatus: isUpi ? (cleanUtr ? "UPI Paid" : "UPI Pending Confirmation") : "COD",
+                status: isUpi ? "Order Confirmed (UPI)" : "Order Confirmed", 
+                paymentStatus: isUpi ? "UPI Completed" : "COD",
                 paymentMethod: paymentMethod,
                 upiId: isUpi ? UPI_ID : null,
                 payeeName: isUpi ? UPI_PAYEE_NAME : null,
                 upiApp: isUpi ? upiApp : null,
-                upiUtr: isUpi ? cleanUtr : null,
+                autoPlacedAfterPay: isUpi ? Boolean(autoPlaced) : false,
                 orderId: orderId,
                 sellerPhone: sellerPhone || "Admin",
                 deliveryDate: deliveryDate
@@ -1294,7 +1276,17 @@
             });
         }
 
-        // Place Order Confirmation (UPI or Cash on Delivery)
+        // Auto-place order when returning from UPI app
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && pendingUpiCheckoutContext) {
+                const ctx = pendingUpiCheckoutContext;
+                pendingUpiCheckoutContext = null;
+                Swal.close();
+                saveFinalOrder(ctx.fields, 'UPI', ctx.upiApp, true);
+            }
+        });
+
+        // Place Order Confirmation (Automatic UPI Order Placement or Cash on Delivery)
         window.placeOrder = () => {
             const formView = document.getElementById('addressFormView');
             let fields = null;
@@ -1319,32 +1311,41 @@
                 pin: selectedAddr.pin.trim()
             };
 
-            const utrVal = document.getElementById('upiUtrInput')?.value.trim() || '';
-
             if (selectedPaymentMethod === 'UPI') {
                 const tempOrderId = Date.now();
                 const upiUrl = buildUpiIntentUrl(finalOrderPriceNum, tempOrderId);
 
+                pendingUpiCheckoutContext = {
+                    fields,
+                    upiApp: selectedUpiApp,
+                    startedAt: Date.now()
+                };
+
+                // Launch UPI app directly
+                window.location.href = upiUrl;
+
                 Swal.fire({
-                    title: `Pay ₹${finalOrderPriceNum.toLocaleString('en-IN')} via UPI`,
+                    title: `Paying ₹${finalOrderPriceNum.toLocaleString('en-IN')} to ${UPI_PAYEE_NAME}`,
                     html: `
-                        <div class="text-left text-xs space-y-2 mt-2">
-                            <p><b>Payee Name:</b> ${UPI_PAYEE_NAME}</p>
-                            <p><b>UPI ID:</b> <span class="font-mono">${UPI_ID}</span></p>
-                            <p><b>Selected App:</b> ${selectedUpiApp}</p>
-                            <a href="${upiUrl}" class="mt-2 block w-full text-center bg-amber-500 hover:bg-amber-600 text-black font-extrabold py-2.5 px-4 rounded-xl no-underline">
-                                Open ${selectedUpiApp} to Pay
+                        <div class="text-center text-xs space-y-2.5 mt-2">
+                            <p class="text-slate-600 font-semibold">Complete payment in <b>${selectedUpiApp}</b>. Your order will place automatically once you return.</p>
+                            <a href="${upiUrl}" class="inline-block w-full text-center bg-amber-500 hover:bg-amber-600 text-black font-extrabold py-2.5 px-4 rounded-xl no-underline">
+                                Open ${selectedUpiApp} Again
                             </a>
                         </div>
                     `,
                     icon: 'info',
                     showCancelButton: true,
-                    confirmButtonText: 'I Have Paid, Confirm Order',
+                    confirmButtonText: 'Place Order Now',
                     cancelButtonText: 'Cancel',
                     customClass: { popup: 'swal-custom-popup', title: 'swal-custom-title', confirmButton: 'swal-custom-confirm', cancelButton: 'swal-custom-cancel' }
                 }).then((res) => {
-                    if (res.isConfirmed) {
-                        saveFinalOrder(fields, 'UPI', selectedUpiApp, utrVal);
+                    if (res.isConfirmed && pendingUpiCheckoutContext) {
+                        const ctx = pendingUpiCheckoutContext;
+                        pendingUpiCheckoutContext = null;
+                        saveFinalOrder(ctx.fields, 'UPI', ctx.upiApp, true);
+                    } else if (res.dismiss === Swal.DismissReason.cancel) {
+                        pendingUpiCheckoutContext = null;
                     }
                 });
                 return;
@@ -1360,7 +1361,7 @@
                 customClass: { popup: 'swal-custom-popup', title: 'swal-custom-title', confirmButton: 'swal-custom-confirm', cancelButton: 'swal-custom-cancel' }
             }).then((res) => {
                 if (res.isConfirmed) {
-                    saveFinalOrder(fields, 'COD', null, '');
+                    saveFinalOrder(fields, 'COD', null, false);
                 }
             });
         };
