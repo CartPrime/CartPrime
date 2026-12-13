@@ -11,8 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Font Awesome (Primary + Fallback) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -156,6 +157,32 @@
             100% { transform: scale(1); opacity: 1; }
         }
 
+        /* Brand & Icon Badges */
+        .brand-logo-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #0b0b0f;
+            color: #f59e0b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: 0 3px 10px rgba(11, 11, 15, 0.2);
+        }
+        .app-logo-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
         /* Header & Container */
         .prime-glass-header {
             position: sticky;
@@ -184,6 +211,8 @@
             align-items: center;
             justify-content: center;
             text-decoration: none;
+            font-weight: 800;
+            font-size: 14px;
         }
         .main-wrap {
             max-width: 672px;
@@ -252,6 +281,22 @@
             border-radius: 14px;
             border: 1.5px solid #e2e8f0;
             flex-shrink: 0;
+            background: #f8fafc;
+        }
+        .prod-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #b45309;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
         }
         .addr-card, .pay-option-card {
             border: 1.5px solid #e2e8f0;
@@ -424,9 +469,7 @@
     <!-- Loading Screen -->
     <div id="pageLoader">
         <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-            <div style="width:48px;height:48px;border-radius:16px;background:#fffbeb;border:1px solid #fde68a;color:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:20px;">
-                <i class="fa-solid fa-cart-shopping"></i>
-            </div>
+            <div class="brand-logo-mark" style="width:48px;height:48px;border-radius:16px;font-size:20px;">CP</div>
             <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;color:#0f172a;text-transform:uppercase;">CartPrime Checkout...</span>
         </div>
     </div>
@@ -496,13 +539,11 @@
     <!-- Sticky Prime Header -->
     <header class="prime-glass-header">
         <div class="header-inner">
-            <a href="index.html" class="back-btn" onclick="if(window.history.length > 1){ window.history.back(); return false; }">
+            <a id="headerBackLink" href="index.html" class="back-btn" onclick="return handleBackNavigation(event);">
                 <i class="fa-solid fa-arrow-left" style="font-size:14px;"></i>
             </a>
             <div class="flex-center">
-                <div style="width:28px;height:28px;border-radius:8px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#d97706;display:flex;align-items:center;justify-content:center;font-size:12px;">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
+                <div class="brand-logo-mark">CP</div>
                 <span style="font-size:14px;font-weight:800;color:#0f172a;">
                     CART<span style="color:#f59e0b;">PRIME</span>
                     <span style="color:#cbd5e1;margin:0 4px;">|</span>
@@ -643,8 +684,8 @@
             <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:20px;">
-                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;font-size:15px;">
+                            UPI
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
@@ -673,27 +714,27 @@
                         <p style="font-size:11px;font-weight:800;color:#334155;margin:0 0 8px;">Select UPI App:</p>
                         <div class="upi-grid" id="upiAppsGrid">
                             <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
-                                <i class="fa-solid fa-mobile-screen-button" style="color:#d97706;font-size:14px;"></i>
+                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;">UPI</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Any UPI App</span>
                             </button>
                             <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
-                                <i class="fa-brands fa-google-pay" style="color:#2563eb;font-size:16px;"></i>
+                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;">G</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Google Pay</span>
                             </button>
                             <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
-                                <span style="width:20px;height:20px;border-radius:50%;background:#f3e8ff;color:#6b21a8;font-weight:900;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">P</span>
+                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;">Pe</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">PhonePe</span>
                             </button>
                             <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
-                                <i class="fa-solid fa-wallet" style="color:#0284c7;font-size:14px;"></i>
+                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;">Pt</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Paytm</span>
                             </button>
                             <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
-                                <i class="fa-solid fa-building-columns" style="color:#15803d;font-size:14px;"></i>
+                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;">B</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">BHIM UPI</span>
                             </button>
                             <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
-                                <i class="fa-solid fa-ellipsis" style="color:#475569;font-size:14px;"></i>
+                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;">•••</span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Other UPI</span>
                             </button>
                         </div>
@@ -705,8 +746,8 @@
             <div id="codOptionCard" onclick="selectPaymentMethod('COD')" class="pay-option-card">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:20px;">
-                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;font-size:13px;">
+                            COD
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
@@ -753,7 +794,7 @@
         import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         // Hidden from UI — used only for UPI deep-link generation
-        const UPI_ID = "9778722796@nyes";[span_1](start_span)[span_1](end_span)
+        const UPI_ID = "9778722796@nyes";
         const UPI_PAYEE_NAME = "CartPrime";
 
         const firebaseConfig = {
@@ -790,6 +831,42 @@
 
         let activePaymentListenerRef = null;
         let verifyCountdownInterval = null;
+
+        function getProductRedirectUrl(itemObj) {
+            const src = itemObj || orderInfo || {};
+            if (src.productUrl) return src.productUrl;
+            if (src.url) return src.url;
+            if (orderInfo.productUrl) return orderInfo.productUrl;
+            if (orderInfo.returnUrl) return orderInfo.returnUrl;
+            const pid = src.productId || src.id || orderInfo.productId || orderInfo.id;
+            if (pid) return `product.html?id=${encodeURIComponent(pid)}`;
+            return 'index.html';
+        }
+
+        window.goToProductPage = (url) => {
+            if (!url) return;
+            window.location.href = url;
+        };
+
+        window.handleBackNavigation = (event) => {
+            const targetUrl = getProductRedirectUrl();
+            if (targetUrl && targetUrl !== 'index.html') {
+                event.preventDefault();
+                window.location.href = targetUrl;
+                return false;
+            }
+            if (window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+                return false;
+            }
+            return true;
+        };
+
+        const backLinkEl = document.getElementById('headerBackLink');
+        if (backLinkEl) {
+            backLinkEl.href = getProductRedirectUrl();
+        }
 
         const playSuccessSound = () => {
             try {
@@ -1057,18 +1134,23 @@
             }
             let previewHtml = "";
             let finalPriceToPay = 0;
+            const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%2364748b'%3EITEM%3C/text%3E%3C/svg%3E";
 
             if (orderInfo.orderType === "Cart" && Array.isArray(orderInfo.items)) {
                 orderInfo.items.forEach((item, idx) => {
                     let qty = parseInt(item.quantity) || 1;
-                    let itemTotal = parsePrice(item.price) * qty;
+                    let itemPrice = parsePrice(item.price || item.sellingPrice || item.offerPrice);
+                    let itemTotal = itemPrice * qty;
                     finalPriceToPay += itemTotal;
+                    const imgSrc = item.image || item.productImage || (Array.isArray(item.images) ? item.images[0] : '') || fallbackImg;
+                    const prodUrl = getProductRedirectUrl(item);
                     previewHtml += `
                     <div class="prod-item-row">
-                        <img src="${item.image || (item.images && item.images[0]) || ''}" alt="Product">
+                        <img src="${imgSrc}" alt="Product" onerror="this.onerror=null;this.src='${fallbackImg}';">
                         <div style="flex: 1; min-width: 0;">
-                            <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name || item.title}</p>
+                            <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name || item.title || item.productName || 'Order Item'}</p>
                             <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${itemTotal.toLocaleString('en-IN')}</p>
+                            <button type="button" onclick="goToProductPage('${prodUrl}')" class="prod-link-chip">View Product →</button>
                         </div>
                         <div class="flex-center" style="gap:6px;background:#f8fafc;padding:6px;border-radius:12px;border:1px solid #e2e8f0;">
                             <button type="button" onclick="changeQuantity(${idx}, -1)" class="qty-btn">-</button>
@@ -1079,13 +1161,17 @@
                 });
             } else {
                 let qty = parseInt(orderInfo.quantity) || 1;
-                finalPriceToPay = parsePrice(orderInfo.price) * qty;
+                let singlePrice = parsePrice(orderInfo.price || orderInfo.sellingPrice || orderInfo.offerPrice);
+                finalPriceToPay = singlePrice * qty;
+                const imgSrc = orderInfo.productImage || orderInfo.image || (Array.isArray(orderInfo.images) ? orderInfo.images[0] : '') || fallbackImg;
+                const prodUrl = getProductRedirectUrl(orderInfo);
                 previewHtml += `
                 <div class="prod-item-row">
-                    <img src="${orderInfo.productImage || ''}" alt="Product">
+                    <img src="${imgSrc}" alt="Product" onerror="this.onerror=null;this.src='${fallbackImg}';">
                     <div style="flex: 1; min-width: 0;">
-                        <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName || 'Order Item'}</p>
+                        <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName || orderInfo.name || orderInfo.title || 'Order Item'}</p>
                         <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${finalPriceToPay.toLocaleString('en-IN')}</p>
+                        <button type="button" onclick="goToProductPage('${prodUrl}')" class="prod-link-chip">View Product →</button>
                     </div>
                     <div class="flex-center" style="gap:6px;background:#f8fafc;padding:6px;border-radius:12px;border:1px solid #e2e8f0;">
                         <button type="button" onclick="changeQuantity(0, -1)" class="qty-btn">-</button>
