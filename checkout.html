@@ -23,9 +23,6 @@
     <!-- EmailJS SDK -->
     <script src="https://cdn.jsdelivr.net/emailjs/dist/email.min.js"></script>
 
-    <!-- QRCode Generator Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
     <style>
         :root {
             --primary: #0b0b0f;
@@ -137,52 +134,30 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (QR + Copy UPI + Direct App Link) -->
-    <div id="upiVerifyOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
-        <div class="bg-white rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl border border-slate-100 space-y-3 my-auto">
-            <div class="w-12 h-12 mx-auto relative flex items-center justify-center">
+    <!-- Live Payment Verification Modal -->
+    <div id="upiVerifyOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-slate-100 space-y-4">
+            <div class="w-16 h-16 mx-auto relative flex items-center justify-center">
                 <div class="absolute inset-0 border-4 border-amber-100 rounded-full"></div>
                 <div class="absolute inset-0 border-4 border-amber-500 rounded-full animate-spin border-t-transparent"></div>
-                <i class="fa-solid fa-qrcode text-amber-500 text-lg"></i>
+                <i class="fa-solid fa-shield-halved text-amber-500 text-xl"></i>
             </div>
-
             <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Paying CartPrime</span>
-                <h3 class="text-xl font-extrabold text-slate-900 mt-1.5">Pay <span id="exactPayAmountText" class="text-amber-600">₹0.00</span></h3>
-                <p class="text-[11px] text-slate-500 font-medium mt-0.5">Scan QR, Copy UPI ID, or Open <b id="activeUpiAppName">UPI App</b></p>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">Pay <span id="exactPayAmountText" class="text-amber-600">₹0.00</span></h3>
+                <p class="text-xs text-slate-500 font-medium mt-1">Waiting for automatic payment confirmation from <b id="activeUpiAppName">UPI App</b>...</p>
             </div>
 
-            <!-- Dynamic QR Box -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center gap-2">
-                <div id="dynamicQrContainer" class="bg-white p-2 rounded-xl border border-slate-200 flex items-center justify-center"></div>
-                <p class="text-[10px] text-slate-500 font-semibold leading-tight">
-                    Scan from another device or save/screenshot QR to scan from gallery
-                </p>
-                <button type="button" onclick="downloadQrCode()" class="text-[11px] font-extrabold text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg border border-amber-300 cursor-pointer">
-                    <i class="fa-solid fa-download mr-1"></i> Save QR Image
-                </button>
-            </div>
-
-            <!-- Payment Details & Copy UPI ID -->
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left text-[11px] space-y-1.5">
-                <div class="flex justify-between items-center">
-                    <span class="text-slate-500">Merchant:</span>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Merchant Name:</span>
                     <span class="font-extrabold text-slate-900">CartPrime</span>
                 </div>
-                <div class="flex justify-between items-center gap-2">
-                    <span class="text-slate-500">UPI ID:</span>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-slate-900" id="displayUpiIdText">9778722796@nyes</span>
-                        <button type="button" onclick="copyUpiId()" class="text-[10px] font-extrabold bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-0.5 rounded-md cursor-pointer">
-                            <i class="fa-regular fa-copy mr-0.5"></i> Copy
-                        </button>
-                    </div>
-                </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between">
                     <span class="text-slate-500">Exact Amount:</span>
                     <span class="font-extrabold text-emerald-700" id="exactPayAmountBadge">₹0.00</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between">
                     <span class="text-slate-500">Time Remaining:</span>
                     <span class="font-extrabold text-amber-600" id="verifyTimerText">03:00</span>
                 </div>
@@ -192,7 +167,7 @@
                 <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Open UPI App to Pay
             </a>
 
-            <button type="button" onclick="cancelUpiVerification()" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-red-600 cursor-pointer">
+            <button type="button" onclick="cancelUpiVerification()" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-red-600">
                 Cancel Payment
             </button>
         </div>
@@ -372,19 +347,19 @@
                 <i class="fa-solid fa-credit-card text-amber-500"></i> Payment Mode
             </h2>
 
-            <!-- Option 1: Auto-Verified UPI Payment (QR + Copy + App Redirect) -->
+            <!-- Option 1: Auto-Verified UPI Payment (No UTR Needed, UPI ID Hidden) -->
             <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700">
-                            <i class="fa-solid fa-qrcode text-xl"></i>
+                            <i class="fa-solid fa-mobile-screen-button text-xl"></i>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <p class="text-xs font-extrabold text-slate-900">UPI QR & Instant Pay</p>
+                                <p class="text-xs font-extrabold text-slate-900">UPI Instant Pay</p>
                                 <span class="text-[9px] font-extrabold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">AUTO VERIFY</span>
                             </div>
-                            <p class="text-[11px] font-semibold text-slate-600">Paying <b class="text-slate-900">CartPrime</b> • QR, Copy ID or App</p>
+                            <p class="text-[11px] font-semibold text-slate-600">Paying <b class="text-slate-900">CartPrime</b> • Auto-places order once paid</p>
                         </div>
                     </div>
                     <div id="upiRadioCheck" class="w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center text-xs">
@@ -483,9 +458,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, set, update, remove, get, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // Updated UPI ID from screenshot (Canara Bank)
+        // Hidden from UI — used only for UPI deep-link generation
         const UPI_ID = "9778722796@nyes";
         const UPI_PAYEE_NAME = "CartPrime";
 
@@ -511,10 +486,6 @@
 
         let activePaymentListenerRef = null;
         let verifyCountdownInterval = null;
-        let currentUpiIntentUrl = '';
-        let currentExactAmountStr = '0.00';
-
-        document.getElementById('displayUpiIdText').textContent = UPI_ID;
 
         const playSuccessSound = () => {
             try {
@@ -586,45 +557,6 @@
             return `upi://pay?${params.toString()}`;
         }
 
-        function renderDynamicQr(upiString) {
-            const container = document.getElementById('dynamicQrContainer');
-            container.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(container, {
-                    text: upiString,
-                    width: 156,
-                    height: 156,
-                    colorDark: "#0b0b0f",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            }
-        }
-
-        window.copyUpiId = () => {
-            navigator.clipboard?.writeText(UPI_ID).then(() => {
-                Swal.fire({
-                    toast: true,
-                    position: 'top',
-                    icon: 'success',
-                    title: `Copied ${UPI_ID} & Amount ₹${currentExactAmountStr}`,
-                    showConfirmButton: false,
-                    timer: 1800
-                });
-            });
-        };
-
-        window.downloadQrCode = () => {
-            const canvas = document.querySelector('#dynamicQrContainer canvas');
-            const img = document.querySelector('#dynamicQrContainer img');
-            const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
-            if (!dataUrl) return;
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = `CartPrime-QR-${currentExactAmountStr}.png`;
-            a.click();
-        };
-
         const parsePrice = (priceStr) => {
             if (!priceStr) return 0;
             return parseFloat(priceStr.toString().replace(/[^0-9.]/g, '')) || 0;
@@ -684,7 +616,7 @@
                 selectedAddressId = savedAddresses[0].id;
             }
 
-            cardsContainer.innerHTML = savedAddresses.map((addr) => {
+            cardsContainer.innerHTML = savedAddresses.map((addr, idx) => {
                 const isSelected = addr.id === selectedAddressId;
                 return `
                 <div class="addr-card ${isSelected ? 'selected' : ''}" onclick="selectAddress('${addr.id}')">
@@ -903,7 +835,6 @@
                 paymentStatus: isUpi ? "UPI Verified" : "COD",
                 paymentMethod: paymentMethod,
                 payeeName: isUpi ? UPI_PAYEE_NAME : null,
-                upiId: isUpi ? UPI_ID : null,
                 upiApp: isUpi ? upiApp : null,
                 paidExactAmount: isUpi ? paidExactAmount : null,
                 orderId: orderId,
@@ -935,22 +866,22 @@
 
         function startAutomatedUpiVerification(fields, upiApp) {
             const tempOrderId = Date.now();
+            // Add unique paise (.01 to .99) to match exact incoming bank/UPI notification automatically
             const uniquePaise = (Math.floor(Math.random() * 89) + 11) / 100;
             const exactAmountToPay = Number((finalOrderPriceNum + uniquePaise).toFixed(2));
-            currentExactAmountStr = exactAmountToPay.toFixed(2);
+            const exactAmountStr = exactAmountToPay.toFixed(2);
             const paymentStartedAt = Math.floor(Date.now() / 1000) - 5;
 
-            currentUpiIntentUrl = buildUpiIntentUrl(exactAmountToPay, tempOrderId);
+            const upiUrl = buildUpiIntentUrl(exactAmountToPay, tempOrderId);
 
-            document.getElementById('exactPayAmountText').textContent = `₹${currentExactAmountStr}`;
-            document.getElementById('exactPayAmountBadge').textContent = `₹${currentExactAmountStr}`;
+            document.getElementById('exactPayAmountText').textContent = `₹${exactAmountStr}`;
+            document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
             document.getElementById('activeUpiAppName').textContent = upiApp;
-            document.getElementById('reopenUpiAppBtn').href = currentUpiIntentUrl;
-            renderDynamicQr(currentUpiIntentUrl);
+            document.getElementById('reopenUpiAppBtn').href = upiUrl;
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
 
-            // Launch UPI app intent
-            window.location.href = currentUpiIntentUrl;
+            // Launch selected UPI app
+            window.location.href = upiUrl;
 
             // Listen to Firebase node updated by MacroDroid when payment notification arrives on your phone
             activePaymentListenerRef = ref(db, 'upi_payments/latest');
@@ -960,12 +891,14 @@
                 const notifText = (data.text || '').toString();
                 const notifTime = parseInt(data.time) || 0;
 
-                if (notifTime >= paymentStartedAt && notifText.includes(currentExactAmountStr)) {
+                // Verify that the notification arrived AFTER checkout started AND contains the exact unique amount
+                if (notifTime >= paymentStartedAt && notifText.includes(exactAmountStr)) {
                     cancelUpiVerification();
-                    saveFinalOrder(fields, 'UPI', upiApp, currentExactAmountStr);
+                    saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
                 }
             });
 
+            // 3-minute timeout so unpaid sessions expire automatically
             let secondsLeft = 180;
             verifyCountdownInterval = setInterval(() => {
                 secondsLeft--;
