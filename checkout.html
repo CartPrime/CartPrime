@@ -5,312 +5,593 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Secure Checkout | CartPrime</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Google Fonts & Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230b0b0f'/><path d='M17 8h-1.5c0-1.93-1.57-3.5-3.5-3.5S8.5 6.07 8.5 8H7c-.83 0-1.5.67-1.5 1.5v8C5.5 18.33 6.17 19 7 19h10c.83 0 1.5-.67 1.5-1.5v-8C18.5 8.67 17.83 8 17 8zm-5-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm5 11.5H7v-8h10v8z' fill='%23f59e0b'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
-    <!-- EmailJS SDK -->
-    <script src="https://cdn.jsdelivr.net/emailjs/dist/email.min.js"></script>
 
     <style>
         :root {
             --primary: #0b0b0f;
             --accent: #f59e0b;
         }
-        * {
+        *, *::before, *::after {
+            box-sizing: border-box;
             font-family: 'Plus Jakarta Sans', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
         body {
+            margin: 0;
             background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #1e293b;
             min-height: 100vh;
+            padding-bottom: 48px;
         }
-        .prime-glass-header {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
-        }
-        .prime-card {
-            background: #ffffff;
-            border-radius: 20px;
-            border: 1.5px solid #e2e8f0;
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
-        }
-        .qty-btn {
-            width: 30px; height: 30px; border-radius: 10px;
-            background-color: #f1f5f9; color: #0f172a; font-weight: 800;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; border: 1px solid #e2e8f0;
-        }
-        .qty-btn:hover { background-color: #fde3a7; border-color: #f59e0b; }
-        .prod-item-row {
-            display: flex; align-items: center; gap: 14px;
-            padding: 12px 0; border-bottom: 1px solid #f1f5f9;
-        }
-        .prod-item-row:last-child { border-bottom: none; }
-        .prod-item-row img {
-            width: 68px; height: 68px; object-fit: cover;
-            border-radius: 14px; border: 1.5px solid #e2e8f0;
-        }
-        .addr-card, .pay-option-card {
-            border: 1.5px solid #e2e8f0; background: #ffffff;
-            border-radius: 18px; padding: 14px 16px;
-            transition: all 0.25s ease; cursor: pointer;
-        }
-        .addr-card.selected, .pay-option-card.selected {
-            border-color: #f59e0b !important;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, #ffffff 85%) !important;
-            box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.2), 0 0 0 1px #f59e0b !important;
-        }
-        .upi-app-chip {
-            border: 1.5px solid #e2e8f0; background: #f8fafc;
-            border-radius: 14px; padding: 10px 12px;
-            display: flex; align-items: center; gap: 8px; cursor: pointer;
-        }
-        .upi-app-chip.selected {
-            border-color: #f59e0b; background: #fef3c7;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
-        }
-        .prime-input {
-            background-color: #f8fafc; border: 1.5px solid #e2e8f0;
-            border-radius: 14px; padding: 0.75rem 0.95rem;
-            font-size: 0.88rem; font-weight: 600; color: #0f172a; width: 100%;
-        }
-        .prime-input:focus {
-            outline: none; border-color: #f59e0b; background-color: #ffffff;
-            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
-        }
-        .money-safe-strip {
-            display: flex; align-items: center; gap: 12px;
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1.5px solid #fde3a7; border-radius: 16px; padding: 12px 16px;
-        }
-        .prime-order-btn {
-            background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
-            border: 1.5px solid rgba(245, 158, 11, 0.4);
-            box-shadow: 0 10px 25px -4px rgba(11, 11, 15, 0.4);
-            transition: all 0.25s ease;
-        }
-        .prime-order-btn:hover {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #0b0b0f !important;
-        }
-        #successAnimationOverlay {
+        .hidden { display: none !important; }
+
+        /* Modals & Overlays */
+        .cp-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.82);
             backdrop-filter: blur(8px);
-            background-color: rgba(11, 15, 25, 0.82);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
+        #pageLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cp-modal-box {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            max-width: 390px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            border: 1px solid #f1f5f9;
+        }
+        .cp-spinner-wrap {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cp-spinner-ring {
+            position: absolute;
+            inset: 0;
+            border: 4px solid #fef3c7;
+            border-top-color: #f59e0b;
+            border-radius: 50%;
+            animation: cpSpin 0.9s linear infinite;
+        }
+        @keyframes cpSpin { to { transform: rotate(360deg); } }
+
+        .cp-badge-amber {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .cp-info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin: 14px 0;
+            text-align: left;
+            font-size: 12px;
+        }
+        .cp-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+        }
+        .cp-open-btn {
+            display: block;
+            width: 100%;
+            text-decoration: none;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0b0b0f;
+            font-weight: 800;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+        }
+        .cp-cancel-btn {
+            width: 100%;
+            margin-top: 8px;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+        }
+        .cp-cancel-btn:hover { color: #dc2626; }
+
         .check-icon {
-            width: 80px; height: 80px; border-radius: 50%;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
             background: linear-gradient(135deg, #22c55e, #16a34a);
-            display: flex; align-items: center; justify-content: center;
-            animation: bounceIn 0.6s both;
+            color: #ffffff;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounceIn 0.55s both;
         }
         @keyframes bounceIn {
             0% { transform: scale(0); opacity: 0; }
             60% { transform: scale(1.12); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
+
+        /* Header & Container */
+        .prime-glass-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .header-inner {
+            max-width: 672px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .main-wrap {
+            max-width: 672px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .trust-strip {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.05), rgba(16, 185, 129, 0.12));
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .prime-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+            padding: 16px;
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+        }
+        .qty-btn:hover { background-color: #fde3a7; border-color: #f59e0b; }
+        .prod-item-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .prod-item-row:last-of-type { border-bottom: none; }
+        .prod-item-row img {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1.5px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .addr-card, .pay-option-card {
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px 16px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .addr-card:last-child, .pay-option-card:last-child { margin-bottom: 0; }
+        .addr-card.selected, .pay-option-card.selected {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, #ffffff 85%);
+            box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.2), 0 0 0 1px #f59e0b;
+        }
+        .upi-app-chip {
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .upi-app-chip.selected {
+            border-color: #f59e0b;
+            background: #fef3c7;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+        }
+        .upi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (min-width: 640px) {
+            .upi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        @media (min-width: 768px) {
+            .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+        .prime-input {
+            background-color: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            width: 100%;
+        }
+        .prime-input:focus {
+            outline: none;
+            border-color: #f59e0b;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
+        }
+        .add-dashed-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 2px dashed rgba(245, 158, 11, 0.75);
+            background: rgba(254, 243, 199, 0.35);
+            color: #78350f;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .save-addr-btn {
+            width: 100%;
+            margin-top: 14px;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #0b0b0f;
+            font-weight: 800;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .money-safe-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1.5px solid #fde3a7;
+            border-radius: 16px;
+            padding: 12px 16px;
+        }
+        .prime-order-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
+            color: #ffffff;
+            font-weight: 800;
+            padding: 16px 22px;
+            border-radius: 18px;
+            border: 1.5px solid rgba(245, 158, 11, 0.45);
+            box-shadow: 0 10px 25px -4px rgba(11, 11, 15, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .prime-order-btn:hover {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0b0b0f;
+        }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; }
+        .flex-center { display: flex; align-items: center; gap: 10px; }
+        .radio-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .radio-active-amber { background: #f59e0b; color: #0b0b0f; }
+        .radio-active-green { background: #16a34a; color: #ffffff; }
+        .radio-inactive { border: 2px solid #cbd5e1; background: #ffffff; color: transparent; }
     </style>
 </head>
-<body class="text-slate-800 pb-12">
+<body>
 
     <!-- Loading Screen -->
-    <div id="pageLoader" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
-        <div class="flex flex-col items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500 animate-bounce">
-                <i class="fa-solid fa-cart-shopping text-xl"></i>
+    <div id="pageLoader">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="width:48px;height:48px;border-radius:16px;background:#fffbeb;border:1px solid #fde68a;color:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:20px;">
+                <i class="fa-solid fa-cart-shopping"></i>
             </div>
-            <span class="text-xs font-extrabold tracking-wider text-slate-800 uppercase">CartPrime Checkout...</span>
+            <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;color:#0f172a;text-transform:uppercase;">CartPrime Checkout...</span>
         </div>
     </div>
 
     <!-- Live Payment Verification Modal -->
-    <div id="upiVerifyOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
-        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-slate-100 space-y-4">
-            <div class="w-16 h-16 mx-auto relative flex items-center justify-center">
-                <div class="absolute inset-0 border-4 border-amber-100 rounded-full"></div>
-                <div class="absolute inset-0 border-4 border-amber-500 rounded-full animate-spin border-t-transparent"></div>
-                <i class="fa-solid fa-shield-halved text-amber-500 text-xl"></i>
+    <div id="upiVerifyOverlay" class="cp-overlay hidden">
+        <div class="cp-modal-box">
+            <div class="cp-spinner-wrap">
+                <div class="cp-spinner-ring"></div>
+                <i class="fa-solid fa-shield-halved" style="color:#f59e0b;font-size:20px;"></i>
             </div>
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Paying CartPrime</span>
-                <h3 class="text-xl font-extrabold text-slate-900 mt-2">Pay <span id="exactPayAmountText" class="text-amber-600">₹0.00</span></h3>
-                <p class="text-xs text-slate-500 font-medium mt-1">Waiting for automatic payment confirmation from <b id="activeUpiAppName">UPI App</b>...</p>
+            <span class="cp-badge-amber">Paying CartPrime</span>
+            <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 4px;">
+                Pay <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
+            </h3>
+            <p style="font-size:12px;color:#64748b;font-weight:500;margin:0;">
+                Waiting for automatic payment confirmation from <b id="activeUpiAppName">UPI App</b>...
+            </p>
+
+            <div class="cp-info-box">
+                <div class="cp-info-row">
+                    <span style="color:#64748b;">Merchant Name:</span>
+                    <span style="font-weight:800;color:#0f172a;">CartPrime</span>
+                </div>
+                <div class="cp-info-row">
+                    <span style="color:#64748b;">Exact Amount:</span>
+                    <span style="font-weight:800;color:#15803d;" id="exactPayAmountBadge">₹0.00</span>
+                </div>
+                <div class="cp-info-row">
+                    <span style="color:#64748b;">Time Remaining:</span>
+                    <span style="font-weight:800;color:#d97706;" id="verifyTimerText">03:00</span>
+                </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left text-[11px] space-y-1.5">
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Merchant Name:</span>
-                    <span class="font-extrabold text-slate-900">CartPrime</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Exact Amount:</span>
-                    <span class="font-extrabold text-emerald-700" id="exactPayAmountBadge">₹0.00</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Time Remaining:</span>
-                    <span class="font-extrabold text-amber-600" id="verifyTimerText">03:00</span>
-                </div>
-            </div>
-
-            <a id="reopenUpiAppBtn" href="#" class="block w-full bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold py-3 rounded-xl text-xs shadow-md">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Open UPI App to Pay
+            <a id="reopenUpiAppBtn" href="#" class="cp-open-btn">
+                <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:6px;"></i> Open UPI App to Pay
             </a>
 
-            <button type="button" onclick="cancelUpiVerification()" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-red-600">
+            <button type="button" onclick="cancelUpiVerification()" class="cp-cancel-btn">
                 Cancel Payment
             </button>
         </div>
     </div>
 
     <!-- Success Animation Overlay -->
-    <div id="successAnimationOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100">
-            <div id="processingState" class="py-4">
-                <div class="w-16 h-16 mx-auto mb-4 relative flex items-center justify-center">
-                    <div class="absolute inset-0 border-4 border-amber-100 rounded-full"></div>
-                    <div class="absolute inset-0 border-4 border-amber-500 rounded-full animate-spin border-t-transparent"></div>
-                    <i class="fa-solid fa-bag-shopping text-amber-500 text-xl animate-pulse"></i>
+    <div id="successAnimationOverlay" class="cp-overlay hidden">
+        <div class="cp-modal-box">
+            <div id="processingState" style="padding:14px 0;">
+                <div class="cp-spinner-wrap">
+                    <div class="cp-spinner-ring"></div>
+                    <i class="fa-solid fa-bag-shopping" style="color:#f59e0b;font-size:20px;"></i>
                 </div>
-                <h3 class="text-lg font-extrabold text-slate-900 mb-1" id="processTitle">Confirming Your Order...</h3>
-                <p class="text-xs text-slate-500 font-medium" id="processSubText">Securing your order details</p>
+                <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 4px;" id="processTitle">Confirming Your Order...</h3>
+                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0;" id="processSubText">Securing your order details</p>
             </div>
-            <div id="successState" class="hidden py-2">
-                <div class="w-20 h-20 mx-auto mb-4">
-                    <div class="check-icon text-white text-3xl">
-                        <i class="fa-solid fa-check"></i>
-                    </div>
+            <div id="successState" class="hidden" style="padding:8px 0;">
+                <div class="check-icon">
+                    <i class="fa-solid fa-check"></i>
                 </div>
-                <h3 class="text-xl font-extrabold text-slate-900 mb-1">Order Placed Successfully!</h3>
-                <p class="text-xs text-slate-500 mb-4 font-medium">Payment verified. Thank you for shopping with CartPrime.</p>
-                <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                    <div class="bg-gradient-to-r from-amber-500 to-green-500 h-full w-full animate-pulse"></div>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-3 font-semibold">Redirecting to your orders...</p>
+                <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 6px;">Order Placed Successfully!</h3>
+                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0 0 14px;">Payment verified. Thank you for shopping with CartPrime.</p>
+                <p style="font-size:11px;color:#94a3b8;font-weight:600;margin:0;">Redirecting to your orders...</p>
             </div>
         </div>
     </div>
 
     <!-- Sticky Prime Header -->
-    <header class="prime-glass-header border-b border-slate-200/80 sticky top-0 z-40">
-        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-            <a href="index.html" class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 hover:text-amber-600" onclick="if(window.history.length > 1){ window.history.back(); return false; }">
-                <i class="fa-solid fa-arrow-left text-sm"></i>
+    <header class="prime-glass-header">
+        <div class="header-inner">
+            <a href="index.html" class="back-btn" onclick="if(window.history.length > 1){ window.history.back(); return false; }">
+                <i class="fa-solid fa-arrow-left" style="font-size:14px;"></i>
             </a>
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600">
-                    <i class="fa-solid fa-shield-halved text-xs"></i>
+            <div class="flex-center">
+                <div style="width:28px;height:28px;border-radius:8px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#d97706;display:flex;align-items:center;justify-content:center;font-size:12px;">
+                    <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <h1 class="text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
-                    CART<span class="text-amber-500">PRIME</span>
-                    <span class="text-slate-300">|</span>
-                    <span class="text-xs font-bold text-slate-600">Checkout</span>
-                </h1>
+                <span style="font-size:14px;font-weight:800;color:#0f172a;">
+                    CART<span style="color:#f59e0b;">PRIME</span>
+                    <span style="color:#cbd5e1;margin:0 4px;">|</span>
+                    <span style="font-size:12px;font-weight:700;color:#475569;">Checkout</span>
+                </span>
             </div>
-            <div class="flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
-                <i class="fa-solid fa-lock text-[10px]"></i>
-                <span class="hidden sm:inline">256-Bit SSL</span>
+            <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:8px;border:1px solid #a7f3d0;">
+                <i class="fa-solid fa-lock" style="font-size:10px;"></i>
+                <span>SSL</span>
             </div>
         </div>
     </header>
 
-    <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <main class="main-wrap">
 
         <!-- Trust Highlights Strip -->
-        <div class="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-emerald-500/10 border border-amber-200/60 rounded-2xl p-3 flex items-center justify-around text-center text-xs font-bold text-slate-800">
-            <div class="flex items-center gap-1.5"><i class="fa-solid fa-shield-check text-amber-500"></i><span>100% Genuine</span></div>
-            <div class="h-4 w-[1px] bg-slate-200"></div>
-            <div class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i><span>Free Shipping</span></div>
-            <div class="h-4 w-[1px] bg-slate-200"></div>
-            <div class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-600"></i><span>Instant UPI & COD</span></div>
+        <div class="trust-strip">
+            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-shield-check" style="color:#f59e0b;"></i><span>100% Genuine</span></div>
+            <div style="width:1px;height:16px;background:#e2e8f0;"></div>
+            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-truck-fast" style="color:#059669;"></i><span>Free Shipping</span></div>
+            <div style="width:1px;height:16px;background:#e2e8f0;"></div>
+            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span>Instant UPI & COD</span></div>
         </div>
 
         <!-- Order Summary Card -->
-        <div class="prime-card p-4">
-            <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-cart-shopping text-amber-500"></i> Items in Order</span>
-                <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Verified Seller</span>
-            </h2>
+        <div class="prime-card">
+            <div class="section-label">
+                <span class="flex-center" style="gap:6px;"><i class="fa-solid fa-cart-shopping" style="color:#f59e0b;"></i> Items in Order</span>
+                <span style="font-size:10px;font-weight:700;color:#d97706;background:#fffbeb;padding:2px 8px;border-radius:999px;border:1px solid #fde68a;">Verified Seller</span>
+            </div>
             <div id="productPreview"></div>
         </div>
 
         <!-- Multi-Address Section -->
-        <div class="prime-card p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div class="prime-card">
+            <div class="flex-between" style="border-bottom:1px solid #f1f5f9;padding-bottom:10px;margin-bottom:12px;">
                 <div>
-                    <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-location-dot text-amber-500 text-sm"></i>
+                    <div style="font-size:12px;font-weight:800;color:#1e293b;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:8px;">
+                        <i class="fa-solid fa-location-dot" style="color:#f59e0b;font-size:14px;"></i>
                         <span>Delivery Address</span>
-                    </h2>
-                    <p class="text-[11px] font-medium text-slate-500 mt-0.5" id="addressHeaderSubText">Select your delivery destination</p>
+                    </div>
+                    <p style="font-size:11px;font-weight:500;color:#64748b;margin:2px 0 0;" id="addressHeaderSubText">Select your delivery destination</p>
                 </div>
-                <button type="button" id="headerAddNewAddrBtn" onclick="openNewAddressForm()" class="hidden text-xs font-extrabold text-amber-700 flex items-center gap-1.5 bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-300 cursor-pointer">
-                    <i class="fa-solid fa-plus text-xs"></i><span>Add New</span>
+                <button type="button" id="headerAddNewAddrBtn" onclick="openNewAddressForm()" class="hidden" style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;padding:6px 12px;border-radius:12px;border:1px solid #fcd34d;cursor:pointer;">
+                    <i class="fa-solid fa-plus"></i> Add New
                 </button>
             </div>
 
-            <div id="savedAddressesListView" class="space-y-3">
-                <div id="addressCardsList" class="space-y-2.5"></div>
-                <button type="button" onclick="openNewAddressForm()" class="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-amber-300/80 bg-amber-50/40 text-amber-900 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-circle-plus text-amber-600 text-base"></i>
+            <div id="savedAddressesListView">
+                <div id="addressCardsList"></div>
+                <button type="button" onclick="openNewAddressForm()" class="add-dashed-btn">
+                    <i class="fa-solid fa-circle-plus" style="color:#d97706;font-size:15px;"></i>
                     <span>+ Add New Delivery Address</span>
                 </button>
             </div>
 
-            <div id="addressFormView" class="hidden space-y-3 pt-1">
-                <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <span id="formModeTitle" class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-house-chimney text-amber-500"></i> Add New Address
+            <div id="addressFormView" class="hidden">
+                <div class="flex-between" style="background:#f8fafc;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;">
+                    <span id="formModeTitle" style="font-size:12px;font-weight:800;color:#1e293b;">
+                        <i class="fa-solid fa-house-chimney" style="color:#f59e0b;"></i> Add New Address
                     </span>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="getCurrentLocation()" class="text-[11px] font-extrabold text-amber-700 bg-white px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-location-crosshairs text-amber-500"></i><span id="locBtnText">Locate</span>
+                    <div class="flex-center" style="gap:8px;">
+                        <button type="button" onclick="getCurrentLocation()" style="font-size:11px;font-weight:800;color:#b45309;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #fde68a;cursor:pointer;">
+                            <i class="fa-solid fa-location-crosshairs" style="color:#f59e0b;"></i> <span id="locBtnText">Locate</span>
                         </button>
-                        <button type="button" id="cancelFormBtn" onclick="cancelAddressForm()" class="hidden text-[11px] font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer">
+                        <button type="button" id="cancelFormBtn" onclick="cancelAddressForm()" class="hidden" style="font-size:11px;font-weight:700;color:#475569;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
                             Cancel
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <div class="form-grid-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
+                        <label class="field-label">Full Name *</label>
                         <input type="text" id="custName" placeholder="Enter your full name" class="prime-input">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number *</label>
+                        <label class="field-label">Mobile Number *</label>
                         <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" class="prime-input">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="form-grid-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">House / Flat / Building *</label>
+                        <label class="field-label">House / Flat / Building *</label>
                         <input type="text" id="house" placeholder="House No, Building Name" class="prime-input">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Street / Area / Locality</label>
+                        <label class="field-label">Street / Area / Locality</label>
                         <input type="text" id="area" placeholder="Area, Landmark" class="prime-input">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div class="form-grid-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">City / Town *</label>
+                        <label class="field-label">City / Town *</label>
                         <input type="text" id="city" placeholder="City" class="prime-input">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">State *</label>
+                        <label class="field-label">State *</label>
                         <select id="state" class="prime-input">
                             <option value="">Select State</option>
                             <option value="Kerala">Kerala</option>
@@ -323,86 +604,86 @@
                             <option value="Other">Other</option>
                         </select>
                     </div>
-                    <div class="col-span-2 md:col-span-1">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Pincode *</label>
+                    <div>
+                        <label class="field-label">Pincode *</label>
                         <input type="text" id="pincode" placeholder="6-digit Pincode" maxlength="6" class="prime-input">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Country</label>
-                    <input type="text" id="country" value="India" readonly class="prime-input bg-slate-100 text-slate-500 cursor-not-allowed">
+                <div style="margin-top:12px;">
+                    <label class="field-label">Country</label>
+                    <input type="text" id="country" value="India" readonly class="prime-input" style="background:#f1f5f9;color:#64748b;cursor:not-allowed;">
                 </div>
 
-                <button type="button" onclick="saveAddressFromForm()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold py-3.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer">
-                    <i class="fa-solid fa-floppy-disk text-sm"></i>
+                <button type="button" onclick="saveAddressFromForm()" class="save-addr-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
                     <span id="saveAddrBtnText">Save & Deliver to this Address</span>
                 </button>
             </div>
         </div>
 
         <!-- Payment Method (Auto-Verified UPI + COD) -->
-        <div class="prime-card p-4 space-y-3">
-            <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <i class="fa-solid fa-credit-card text-amber-500"></i> Payment Mode
-            </h2>
+        <div class="prime-card">
+            <div class="section-label">
+                <span class="flex-center" style="gap:6px;"><i class="fa-solid fa-credit-card" style="color:#f59e0b;"></i> Payment Mode</span>
+            </div>
 
-            <!-- Option 1: Auto-Verified UPI Payment (No UTR Needed, UPI ID Hidden) -->
-            <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700">
-                            <i class="fa-solid fa-mobile-screen-button text-xl"></i>
+            <!-- Option 1: Auto-Verified UPI Payment -->
+            <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected">
+                <div class="flex-between">
+                    <div class="flex-center">
+                        <div style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:20px;">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <p class="text-xs font-extrabold text-slate-900">UPI Instant Pay</p>
-                                <span class="text-[9px] font-extrabold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">AUTO VERIFY</span>
+                            <div class="flex-center" style="gap:6px;">
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI Instant Pay</span>
+                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">AUTO VERIFY</span>
                             </div>
-                            <p class="text-[11px] font-semibold text-slate-600">Paying <b class="text-slate-900">CartPrime</b> • Auto-places order once paid</p>
+                            <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
                         </div>
                     </div>
-                    <div id="upiRadioCheck" class="w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center text-xs">
+                    <div id="upiRadioCheck" class="radio-circle radio-active-amber">
                         <i class="fa-solid fa-check"></i>
                     </div>
                 </div>
 
-                <div id="upiDetailsPanel" onclick="event.stopPropagation()" class="pt-3 border-t border-amber-200/70 space-y-3">
-                    <div class="flex items-center justify-between bg-white/90 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px]">
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-store text-amber-600"></i>
-                            <span class="text-slate-600 font-semibold">Paying Name:</span>
-                            <span class="font-extrabold text-slate-900">CartPrime</span>
+                <div id="upiDetailsPanel" onclick="event.stopPropagation()" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,191,36,0.45);">
+                    <div class="flex-between" style="background:rgba(255,255,255,0.92);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:8px 12px;font-size:11px;margin-bottom:10px;">
+                        <div class="flex-center" style="gap:6px;">
+                            <i class="fa-solid fa-store" style="color:#d97706;"></i>
+                            <span style="color:#475569;font-weight:600;">Paying Name:</span>
+                            <span style="font-weight:800;color:#0f172a;">CartPrime</span>
                         </div>
-                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">No UTR Needed</span>
+                        <span style="font-size:10px;font-weight:700;color:#15803d;background:#f0fdf4;padding:2px 8px;border-radius:6px;border:1px solid #bbf7d0;">No UTR Needed</span>
                     </div>
 
                     <div>
-                        <p class="text-[11px] font-extrabold text-slate-700 mb-2">Select UPI App:</p>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="upiAppsGrid">
+                        <p style="font-size:11px;font-weight:800;color:#334155;margin:0 0 8px;">Select UPI App:</p>
+                        <div class="upi-grid" id="upiAppsGrid">
                             <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
-                                <i class="fa-solid fa-mobile-screen-button text-amber-600 text-sm"></i>
-                                <span class="text-xs font-extrabold text-slate-900">Any UPI App</span>
+                                <i class="fa-solid fa-mobile-screen-button" style="color:#d97706;font-size:14px;"></i>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Any UPI App</span>
                             </button>
                             <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
-                                <i class="fa-brands fa-google-pay text-blue-600 text-base"></i>
-                                <span class="text-xs font-extrabold text-slate-900">Google Pay</span>
+                                <i class="fa-brands fa-google-pay" style="color:#2563eb;font-size:16px;"></i>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Google Pay</span>
                             </button>
                             <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
-                                <i class="fa-solid fa-p text-purple-700 text-xs font-black w-5 h-5 rounded-full bg-purple-100 flex items-center justify-center"></i>
-                                <span class="text-xs font-extrabold text-slate-900">PhonePe</span>
+                                <span style="width:20px;height:20px;border-radius:50%;background:#f3e8ff;color:#6b21a8;font-weight:900;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">P</span>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">PhonePe</span>
                             </button>
                             <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
-                                <i class="fa-solid fa-wallet text-sky-600 text-sm"></i>
-                                <span class="text-xs font-extrabold text-slate-900">Paytm</span>
+                                <i class="fa-solid fa-wallet" style="color:#0284c7;font-size:14px;"></i>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Paytm</span>
                             </button>
                             <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
-                                <i class="fa-solid fa-building-columns text-emerald-700 text-sm"></i>
-                                <span class="text-xs font-extrabold text-slate-900">BHIM UPI</span>
+                                <i class="fa-solid fa-building-columns" style="color:#15803d;font-size:14px;"></i>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">BHIM UPI</span>
                             </button>
                             <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
-                                <i class="fa-solid fa-ellipsis text-slate-600 text-sm"></i>
-                                <span class="text-xs font-extrabold text-slate-900">Other UPI</span>
+                                <i class="fa-solid fa-ellipsis" style="color:#475569;font-size:14px;"></i>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Other UPI</span>
                             </button>
                         </div>
                     </div>
@@ -411,21 +692,21 @@
 
             <!-- Option 2: Cash on Delivery (COD) -->
             <div id="codOptionCard" onclick="selectPaymentMethod('COD')" class="pay-option-card">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                            <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+                <div class="flex-between">
+                    <div class="flex-center">
+                        <div style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:20px;">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <p class="text-xs font-extrabold text-emerald-950">Cash on Delivery (COD)</p>
-                                <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md">VERIFIED</span>
+                            <div class="flex-center" style="gap:6px;">
+                                <span style="font-size:12px;font-weight:800;color:#052e16;">Cash on Delivery (COD)</span>
+                                <span style="font-size:9px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 6px;border-radius:6px;">VERIFIED</span>
                             </div>
-                            <p class="text-[11px] font-semibold text-emerald-700">Pay in cash or UPI when order reaches your door</p>
+                            <p style="font-size:11px;font-weight:600;color:#15803d;margin:2px 0 0;">Pay in cash or UPI when order reaches your door</p>
                         </div>
                     </div>
-                    <div id="codRadioCheck" class="w-6 h-6 rounded-full border-2 border-slate-300 bg-white text-white flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-check hidden"></i>
+                    <div id="codRadioCheck" class="radio-circle radio-inactive">
+                        <i class="fa-solid fa-check"></i>
                     </div>
                 </div>
             </div>
@@ -433,23 +714,23 @@
 
         <!-- Safe Checkout Assurance Box -->
         <div class="money-safe-strip">
-            <i class="fa-solid fa-shield-check main-icon text-amber-600 text-xl"></i>
-            <p class="text-xs font-semibold text-amber-900 leading-relaxed" id="assuranceText">
+            <i class="fa-solid fa-shield-check" style="color:#d97706;font-size:20px;flex-shrink:0;"></i>
+            <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
                 Paying <b>CartPrime</b> via UPI. Your order will automatically confirm as soon as payment is received.
             </p>
         </div>
 
         <!-- Confirm Button -->
-        <button onclick="placeOrder()" class="prime-order-btn group w-full text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-between text-base cursor-pointer">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 group-hover:text-black">
+        <button type="button" onclick="placeOrder()" class="prime-order-btn">
+            <div class="flex-center">
+                <div style="width:32px;height:32px;border-radius:12px;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;display:flex;align-items:center;justify-content:center;">
                     <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <span class="tracking-tight" id="confirmBtnLabel">Pay CartPrime via Any UPI App</span>
+                <span id="confirmBtnLabel">Pay CartPrime via Any UPI App</span>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold text-amber-400 group-hover:text-black bg-white/10 group-hover:bg-black/10 px-2.5 py-1 rounded-xl" id="btnPricePreview">₹0</span>
-                <i class="fa-solid fa-arrow-right text-xs text-amber-400 group-hover:text-black"></i>
+            <div class="flex-center" style="gap:8px;">
+                <span style="font-size:12px;font-weight:800;color:#fbbf24;background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:12px;" id="btnPricePreview">₹0</span>
+                <i class="fa-solid fa-arrow-right" style="font-size:12px;color:#fbbf24;"></i>
             </div>
         </button>
 
@@ -458,10 +739,10 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getDatabase, ref, set, update, remove, get, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         // Hidden from UI — used only for UPI deep-link generation
-        const UPI_ID = "9778722796@nyes";
+        const UPI_ID = "9778722796@nyes";[span_2](start_span)[span_2](end_span)
         const UPI_PAYEE_NAME = "CartPrime";
 
         const firebaseConfig = {
@@ -516,20 +797,16 @@
             if (method === 'UPI') {
                 upiCard.classList.add('selected');
                 codCard.classList.remove('selected');
-                upiCheck.className = 'w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center text-xs';
-                upiCheck.innerHTML = '<i class="fa-solid fa-check"></i>';
-                codCheck.className = 'w-6 h-6 rounded-full border-2 border-slate-300 bg-white text-white flex items-center justify-center text-xs';
-                codCheck.innerHTML = '<i class="fa-solid fa-check hidden"></i>';
+                upiCheck.className = 'radio-circle radio-active-amber';
+                codCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.remove('hidden');
                 btnLabel.textContent = `Pay ${UPI_PAYEE_NAME} via ${selectedUpiApp}`;
                 assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> via UPI. Your order will automatically confirm as soon as payment is received.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
-                codCheck.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs';
-                codCheck.innerHTML = '<i class="fa-solid fa-check"></i>';
-                upiCheck.className = 'w-6 h-6 rounded-full border-2 border-slate-300 bg-white text-white flex items-center justify-center text-xs';
-                upiCheck.innerHTML = '<i class="fa-solid fa-check hidden"></i>';
+                codCheck.className = 'radio-circle radio-active-green';
+                upiCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.add('hidden');
                 btnLabel.textContent = 'Confirm Order (COD)';
                 assuranceText.innerHTML = `Zero Advance Payment! <b>Your money stays safely in your pocket.</b> Inspect your parcel at delivery, pay only when 100% satisfied.`;
@@ -616,26 +893,26 @@
                 selectedAddressId = savedAddresses[0].id;
             }
 
-            cardsContainer.innerHTML = savedAddresses.map((addr, idx) => {
+            cardsContainer.innerHTML = savedAddresses.map((addr) => {
                 const isSelected = addr.id === selectedAddressId;
                 return `
                 <div class="addr-card ${isSelected ? 'selected' : ''}" onclick="selectAddress('${addr.id}')">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-amber-500 bg-amber-500 text-black' : 'border-slate-300'}">
-                                ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                    <div class="flex-between">
+                        <div class="flex-center">
+                            <div class="radio-circle ${isSelected ? 'radio-active-amber' : 'radio-inactive'}" style="width:20px;height:20px;font-size:10px;">
+                                <i class="fa-solid fa-check"></i>
                             </div>
-                            <span class="font-extrabold text-sm text-slate-900">${addr.name}</span>
-                            <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${addr.phone}</span>
+                            <span style="font-weight:800;font-size:14px;color:#0f172a;">${addr.name}</span>
+                            <span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 10px;border-radius:999px;">${addr.phone}</span>
                         </div>
-                        ${isSelected ? '<span class="bg-amber-500 text-black text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">DELIVER HERE</span>' : ''}
+                        ${isSelected ? '<span style="background:#f59e0b;color:#0b0b0f;font-size:10px;font-weight:800;padding:2px 10px;border-radius:999px;">DELIVER HERE</span>' : ''}
                     </div>
-                    <p class="text-xs text-slate-600 mt-2 pl-7 font-medium">
+                    <p style="font-size:12px;color:#475569;margin:8px 0 0;padding-left:30px;font-weight:500;">
                         ${addr.house}${addr.area ? ', ' + addr.area : ''}, ${addr.city}, <b>${addr.state}</b> - <b>${addr.pin}</b>
                     </p>
-                    <div class="flex justify-end gap-3 mt-2 pt-2 border-t border-slate-100">
-                        <button type="button" onclick="event.stopPropagation(); editAddress('${addr.id}')" class="text-xs font-extrabold text-amber-700">Edit</button>
-                        <button type="button" onclick="event.stopPropagation(); deleteAddress('${addr.id}')" class="text-xs font-bold text-slate-400 hover:text-red-600">Remove</button>
+                    <div style="display:flex;justify-content:flex-end;gap:14px;margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
+                        <button type="button" onclick="event.stopPropagation(); editAddress('${addr.id}')" style="background:none;border:none;font-size:12px;font-weight:800;color:#b45309;cursor:pointer;">Edit</button>
+                        <button type="button" onclick="event.stopPropagation(); deleteAddress('${addr.id}')" style="background:none;border:none;font-size:12px;font-weight:700;color:#94a3b8;cursor:pointer;">Remove</button>
                     </div>
                 </div>`;
             }).join('');
@@ -710,7 +987,7 @@
         window.getCurrentLocation = function() {
             const locBtnText = document.getElementById('locBtnText');
             if (!navigator.geolocation) return;
-            locBtnText.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
+            locBtnText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
             navigator.geolocation.getCurrentPosition(async (pos) => {
                 try {
                     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
@@ -759,13 +1036,13 @@
                     <div class="prod-item-row">
                         <img src="${item.image || (item.images && item.images[0]) || ''}" alt="Product">
                         <div style="flex: 1; min-width: 0;">
-                            <p class="font-extrabold text-sm text-slate-900 truncate">${item.name || item.title}</p>
-                            <p class="text-slate-900 font-extrabold text-sm mt-0.5">₹${itemTotal.toLocaleString('en-IN')}</p>
+                            <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name || item.title}</p>
+                            <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${itemTotal.toLocaleString('en-IN')}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-                            <button onclick="changeQuantity(${idx}, -1)" class="qty-btn">-</button>
-                            <span class="font-extrabold text-xs px-2">${qty}</span>
-                            <button onclick="changeQuantity(${idx}, 1)" class="qty-btn">+</button>
+                        <div class="flex-center" style="gap:6px;background:#f8fafc;padding:6px;border-radius:12px;border:1px solid #e2e8f0;">
+                            <button type="button" onclick="changeQuantity(${idx}, -1)" class="qty-btn">-</button>
+                            <span style="font-weight:800;font-size:12px;padding:0 6px;">${qty}</span>
+                            <button type="button" onclick="changeQuantity(${idx}, 1)" class="qty-btn">+</button>
                         </div>
                     </div>`;
                 });
@@ -776,21 +1053,21 @@
                 <div class="prod-item-row">
                     <img src="${orderInfo.productImage}" alt="Product">
                     <div style="flex: 1; min-width: 0;">
-                        <p class="font-extrabold text-sm text-slate-900 truncate">${orderInfo.productName}</p>
-                        <p class="text-slate-900 font-extrabold text-sm mt-0.5">₹${finalPriceToPay.toLocaleString('en-IN')}</p>
+                        <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName}</p>
+                        <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${finalPriceToPay.toLocaleString('en-IN')}</p>
                     </div>
-                    <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-                        <button onclick="changeQuantity(0, -1)" class="qty-btn">-</button>
-                        <span class="font-extrabold text-xs px-2">${qty}</span>
-                        <button onclick="changeQuantity(0, 1)" class="qty-btn">+</button>
+                    <div class="flex-center" style="gap:6px;background:#f8fafc;padding:6px;border-radius:12px;border:1px solid #e2e8f0;">
+                        <button type="button" onclick="changeQuantity(0, -1)" class="qty-btn">-</button>
+                        <span style="font-weight:800;font-size:12px;padding:0 6px;">${qty}</span>
+                        <button type="button" onclick="changeQuantity(0, 1)" class="qty-btn">+</button>
                     </div>
                 </div>`;
             }
 
             previewHtml += `
-            <div class="flex justify-between items-center mt-3 pt-3 border-t-2 border-dashed border-slate-200 text-sm font-extrabold text-slate-900">
+            <div class="flex-between" style="margin-top:12px;padding-top:12px;border-top:2px dashed #e2e8f0;font-size:14px;font-weight:800;color:#0f172a;">
                 <span>Total Amount:</span>
-                <span class="text-amber-600 text-base font-extrabold">₹${finalPriceToPay.toLocaleString('en-IN')}</span>
+                <span style="color:#d97706;font-size:16px;font-weight:800;">₹${finalPriceToPay.toLocaleString('en-IN')}</span>
             </div>`;
 
             document.getElementById('productPreview').innerHTML = previewHtml;
@@ -799,7 +1076,8 @@
         }
 
         renderOrderPreview();
-        document.getElementById('pageLoader').remove();
+        const loaderEl = document.getElementById('pageLoader');
+        if (loaderEl) loaderEl.remove();
 
         window.cancelUpiVerification = () => {
             if (activePaymentListenerRef) {
@@ -814,6 +1092,8 @@
         };
 
         async function saveFinalOrder(fields, paymentMethod, upiApp, paidExactAmount) {
+            document.getElementById('processingState').classList.remove('hidden');
+            document.getElementById('successState').classList.add('hidden');
             document.getElementById('successAnimationOverlay').classList.remove('hidden');
 
             const orderId = Date.now();
@@ -865,10 +1145,10 @@
         }
 
         function startAutomatedUpiVerification(fields, upiApp) {
+            const baseAmount = finalOrderPriceNum > 0 ? finalOrderPriceNum : 1;
             const tempOrderId = Date.now();
-            // Add unique paise (.01 to .99) to match exact incoming bank/UPI notification automatically
             const uniquePaise = (Math.floor(Math.random() * 89) + 11) / 100;
-            const exactAmountToPay = Number((finalOrderPriceNum + uniquePaise).toFixed(2));
+            const exactAmountToPay = Number((baseAmount + uniquePaise).toFixed(2));
             const exactAmountStr = exactAmountToPay.toFixed(2);
             const paymentStartedAt = Math.floor(Date.now() / 1000) - 5;
 
@@ -878,12 +1158,11 @@
             document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
             document.getElementById('activeUpiAppName').textContent = upiApp;
             document.getElementById('reopenUpiAppBtn').href = upiUrl;
+            document.getElementById('verifyTimerText').textContent = '03:00';
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
 
-            // Launch selected UPI app
             window.location.href = upiUrl;
 
-            // Listen to Firebase node updated by MacroDroid when payment notification arrives on your phone
             activePaymentListenerRef = ref(db, 'upi_payments/latest');
             onValue(activePaymentListenerRef, (snapshot) => {
                 if (!snapshot.exists()) return;
@@ -891,14 +1170,12 @@
                 const notifText = (data.text || '').toString();
                 const notifTime = parseInt(data.time) || 0;
 
-                // Verify that the notification arrived AFTER checkout started AND contains the exact unique amount
                 if (notifTime >= paymentStartedAt && notifText.includes(exactAmountStr)) {
                     cancelUpiVerification();
                     saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
                 }
             });
 
-            // 3-minute timeout so unpaid sessions expire automatically
             let secondsLeft = 180;
             verifyCountdownInterval = setInterval(() => {
                 secondsLeft--;
