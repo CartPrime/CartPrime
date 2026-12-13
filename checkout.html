@@ -407,6 +407,17 @@
         .radio-active-green { background: #16a34a; color: #ffffff; }
         .radio-inactive { border: 2px solid #cbd5e1; background: #ffffff; color: transparent; }
     </style>
+
+    <!-- Safety timer so pageLoader never gets stuck -->
+    <script>
+        function hidePageLoader() {
+            var el = document.getElementById('pageLoader');
+            if (el) el.style.display = 'none';
+        }
+        setTimeout(hidePageLoader, 2000);
+        window.addEventListener('error', hidePageLoader);
+        window.addEventListener('unhandledrejection', hidePageLoader);
+    </script>
 </head>
 <body>
 
@@ -742,7 +753,7 @@
         import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         // Hidden from UI — used only for UPI deep-link generation
-        const UPI_ID = "9778722796@nyes";[span_2](start_span)[span_2](end_span)
+        const UPI_ID = "9778722796@nyes";[span_1](start_span)[span_1](end_span)
         const UPI_PAYEE_NAME = "CartPrime";
 
         const firebaseConfig = {
@@ -755,11 +766,23 @@
             measurementId: "G-9GREWHMEYL"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getDatabase(app);
+        let db = null;
+        let auth = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getDatabase(app);
+        } catch (err) {
+            console.error("Firebase init warning:", err);
+        }
 
-        let orderInfo = JSON.parse(localStorage.getItem('pendingOrder')) || {};
+        let orderInfo = {};
+        try {
+            orderInfo = JSON.parse(localStorage.getItem('pendingOrder') || '{}') || {};
+        } catch (e) {
+            orderInfo = {};
+        }
+
         let currentUserId = null;
         let finalOrderPriceNum = 0;
         let selectedPaymentMethod = 'UPI';
@@ -1005,9 +1028,11 @@
         loadSavedAddressesFromStorage();
         renderAddressCards();
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) currentUserId = user.uid;
-        });
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user) currentUserId = user.uid;
+            });
+        }
 
         window.changeQuantity = (index, delta) => {
             if (orderInfo.orderType === "Cart" && Array.isArray(orderInfo.items)) {
@@ -1021,7 +1046,13 @@
 
         function renderOrderPreview() {
             if (!orderInfo || Object.keys(orderInfo).length === 0) {
-                location.href = 'index.html';
+                hidePageLoader();
+                document.getElementById('productPreview').innerHTML = `
+                    <div style="text-align:center;padding:12px 0;">
+                        <p style="font-size:13px;font-weight:700;color:#475569;margin:0 0 10px;">No pending order found. Returning to store...</p>
+                        <a href="index.html" style="display:inline-block;background:#f59e0b;color:#0b0b0f;font-weight:800;padding:8px 16px;border-radius:10px;text-decoration:none;font-size:12px;">Go to Store</a>
+                    </div>`;
+                setTimeout(() => { location.href = 'index.html'; }, 800);
                 return;
             }
             let previewHtml = "";
@@ -1051,9 +1082,9 @@
                 finalPriceToPay = parsePrice(orderInfo.price) * qty;
                 previewHtml += `
                 <div class="prod-item-row">
-                    <img src="${orderInfo.productImage}" alt="Product">
+                    <img src="${orderInfo.productImage || ''}" alt="Product">
                     <div style="flex: 1; min-width: 0;">
-                        <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName}</p>
+                        <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName || 'Order Item'}</p>
                         <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${finalPriceToPay.toLocaleString('en-IN')}</p>
                     </div>
                     <div class="flex-center" style="gap:6px;background:#f8fafc;padding:6px;border-radius:12px;border:1px solid #e2e8f0;">
@@ -1073,14 +1104,13 @@
             document.getElementById('productPreview').innerHTML = previewHtml;
             finalOrderPriceNum = finalPriceToPay;
             document.getElementById('btnPricePreview').textContent = `₹${finalPriceToPay.toLocaleString('en-IN')}`;
+            hidePageLoader();
         }
 
         renderOrderPreview();
-        const loaderEl = document.getElementById('pageLoader');
-        if (loaderEl) loaderEl.remove();
 
         window.cancelUpiVerification = () => {
-            if (activePaymentListenerRef) {
+            if (db && activePaymentListenerRef) {
                 off(activePaymentListenerRef);
                 activePaymentListenerRef = null;
             }
@@ -1134,8 +1164,10 @@
                 ? `seller-orders/${sellerPhone}/${fields.phone}/${orderId}`
                 : `orders/${fields.phone}/${orderId}`;
 
-            await set(ref(db, orderPath), finalOrder);
-            if (orderInfo.orderType === "Cart" && currentUserId) remove(ref(db, `cart/${currentUserId}`));
+            if (db) {
+                await set(ref(db, orderPath), finalOrder);
+                if (orderInfo.orderType === "Cart" && currentUserId) remove(ref(db, `cart/${currentUserId}`));
+            }
             localStorage.removeItem('pendingOrder');
 
             playSuccessSound();
@@ -1163,18 +1195,20 @@
 
             window.location.href = upiUrl;
 
-            activePaymentListenerRef = ref(db, 'upi_payments/latest');
-            onValue(activePaymentListenerRef, (snapshot) => {
-                if (!snapshot.exists()) return;
-                const data = snapshot.val();
-                const notifText = (data.text || '').toString();
-                const notifTime = parseInt(data.time) || 0;
+            if (db) {
+                activePaymentListenerRef = ref(db, 'upi_payments/latest');
+                onValue(activePaymentListenerRef, (snapshot) => {
+                    if (!snapshot.exists()) return;
+                    const data = snapshot.val();
+                    const notifText = (data.text || '').toString();
+                    const notifTime = parseInt(data.time) || 0;
 
-                if (notifTime >= paymentStartedAt && notifText.includes(exactAmountStr)) {
-                    cancelUpiVerification();
-                    saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
-                }
-            });
+                    if (notifTime >= paymentStartedAt && notifText.includes(exactAmountStr)) {
+                        cancelUpiVerification();
+                        saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
+                    }
+                });
+            }
 
             let secondsLeft = 180;
             verifyCountdownInterval = setInterval(() => {
