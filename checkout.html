@@ -138,7 +138,7 @@
         }
         .cp-open-app-btn {
             width: 100%;
-            margin: 10px 0 6px;
+            margin: 10px 0 8px;
             background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
             color: #ffffff;
             border: 1.5px solid #f59e0b;
@@ -156,25 +156,6 @@
         .cp-open-app-btn:hover {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             color: #0b0b0f;
-        }
-        .cp-nolimit-btn {
-            width: 100%;
-            margin: 0 0 8px;
-            background: #fff7ed;
-            color: #9a3412;
-            border: 1.5px solid #fdba74;
-            border-radius: 12px;
-            padding: 9px 12px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .cp-nolimit-btn:hover {
-            background: #ffedd5;
         }
         .cp-step-box {
             background: #fffbeb;
@@ -625,40 +606,34 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (Auto-Amount App Launch + No-Limit Fallback + Optional QR) -->
+    <!-- Live Payment Verification Modal (Zero-Limit App Launch + Auto-Copied Amount + Optional QR) -->
     <div id="upiVerifyOverlay" class="cp-overlay hidden">
         <div class="cp-modal-box">
             <span class="cp-badge-green">
                 <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                Secure UPI Auto-Verify
+                No Payment Limit • Auto-Verify
             </span>
             <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 2px;">
                 Pay Exact <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
             </h3>
             <p style="font-size:11px;color:#475569;font-weight:600;margin:0;line-height:1.45;">
-                Opening <b id="activeUpiAppName">UPI App</b> with exact amount <b id="subExactAmountHint">₹0.00</b>. Complete payment to confirm your order automatically.
+                Opening <b id="activeUpiAppName">UPI App</b> with no limit lock. Exact amount <b id="subExactAmountHint">₹0.00</b> is auto-copied — just paste &amp; pay!
             </p>
 
-            <!-- Primary Action: Launch Selected Payment App with Auto Amount -->
-            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp(true)" class="cp-open-app-btn">
+            <!-- Primary Action: Launch Selected Payment App WITHOUT Amount Lock (Zero Limit Error) -->
+            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp(false)" class="cp-open-app-btn">
                 <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                <span id="openUpiAppBtnLabel">Open UPI App &amp; Pay</span>
-            </button>
-
-            <!-- No-Limit Mode Fallback Button (If Personal VPA Hits App Limit) -->
-            <button type="button" onclick="openSelectedUpiApp(false)" class="cp-nolimit-btn">
-                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>Limit Error in App? Open Without Amount Lock (No Limit)</span>
+                <span id="openUpiAppBtnLabel">Open UPI App &amp; Paste Amount</span>
             </button>
 
             <!-- Copy Fallback Box -->
             <div class="cp-step-box">
                 <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
                     <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    MANUAL PAY / COPY (ZERO LIMIT)
+                    QUICK COPY (PASTE EXACT PAISE IN APP)
                 </div>
                 <div style="font-size:11px;color:#475569;font-weight:600;line-height:1.4;">
-                    Copy UPI ID &amp; exact paise <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> and pay directly in <b id="stepUpiAppName">your UPI app</b>.
+                    Paste exact paise <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> inside <b id="stepUpiAppName">your UPI app</b> (or copy UPI ID &amp; pay manually).
                 </div>
 
                 <div class="cp-copy-grid">
@@ -781,7 +756,7 @@
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
             <div class="flex-center" style="gap:5px;">
                 <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>Instant UPI &amp; COD</span>
+                <span>No-Limit UPI &amp; COD</span>
             </div>
         </div>
 
@@ -916,7 +891,7 @@
                         <div>
                             <div class="flex-center" style="gap:6px;">
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI App Pay</span>
-                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">AUTO VERIFY</span>
+                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">NO LIMIT</span>
                             </div>
                             <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
                         </div>
@@ -1006,7 +981,7 @@
         <div class="money-safe-strip">
             <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
-                Paying <b>CartPrime</b> directly in your UPI app with automatic exact amount. Your order auto-confirms as soon as payment arrives.
+                Paying <b>CartPrime</b> directly in your UPI app (zero limit error). Exact amount is auto-copied to paste &amp; pay.
             </p>
         </div>
 
@@ -1031,11 +1006,9 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getDatabase, ref, set, get, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // TIP: Use a Business / Merchant UPI ID (GPay Business, PhonePe Business, Paytm Business, BharatPe)
-        // for zero limit errors on auto-filled amount intents.
         const UPI_ID = "9778722796@nyes";
         const UPI_PAYEE_NAME = "CartPrime";
-        const MERCHANT_CODE = ""; // Optional: e.g. "5411" if using a registered Merchant UPI ID
+        const MERCHANT_CODE = "";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDVDcAN5I6Duwb0f5nAIh1sThdK6ELGDGc",
@@ -1165,7 +1138,7 @@
         window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID', 'copyUpiBtn');
         window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount', 'copyAmtBtn');
 
-        function buildUpiQuery(withAmount) {
+        function buildUpiQuery(withAmount = false) {
             let query = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
             if (withAmount && currentExactAmountStr && currentExactAmountStr !== '0.00') {
                 const tr = `CP${currentTempOrderId || Date.now()}`;
@@ -1177,7 +1150,7 @@
             return query;
         }
 
-        function getUpiLaunchUrls(appName, withAmount = true) {
+        function getUpiLaunchUrls(appName, withAmount = false) {
             const query = buildUpiQuery(withAmount);
             const genericUrl = `upi://pay?${query}`;
             if (appName === 'Google Pay') return { primary: `tez://upi/pay?${query}`, fallback: genericUrl };
@@ -1186,7 +1159,7 @@
             return { primary: genericUrl, fallback: genericUrl };
         }
 
-        window.openSelectedUpiApp = (withAmount = true) => {
+        window.openSelectedUpiApp = (withAmount = false) => {
             if (currentExactAmountStr && currentExactAmountStr !== '0.00') {
                 copyTextToClipboard(currentExactAmountStr, `Amount ₹${currentExactAmountStr}`, 'copyAmtBtn', true);
             }
@@ -1196,7 +1169,7 @@
                 'info',
                 withAmount
                     ? `Opening ${selectedUpiApp} with ₹${currentExactAmountStr}...`
-                    : `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp} (No Limit)...`,
+                    : `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp}...`,
                 2200
             );
 
@@ -1317,7 +1290,7 @@
                 codCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.remove('hidden');
                 btnLabel.textContent = `Pay via ${selectedUpiApp}`;
-                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app with automatic exact amount. Your order auto-confirms as soon as payment arrives.`;
+                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app (zero limit error). Exact amount is auto-copied to paste &amp; pay.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
@@ -1762,7 +1735,7 @@
             document.getElementById('displayUpiIdText').textContent = UPI_ID;
             document.getElementById('activeUpiAppName').textContent = upiApp;
             document.getElementById('stepUpiAppName').textContent = upiApp;
-            document.getElementById('openUpiAppBtnLabel').textContent = `Open ${upiApp} & Pay ₹${exactAmountStr}`;
+            document.getElementById('openUpiAppBtnLabel').textContent = `Open ${upiApp} & Paste ₹${exactAmountStr}`;
             document.getElementById('verifyTimerText').textContent = '05:00';
 
             const toggleWrap = document.getElementById('qrAutoAmountToggleWrap');
@@ -1772,8 +1745,8 @@
 
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
 
-            // Launch selected UPI app with automatic exact amount
-            window.openSelectedUpiApp(true);
+            // Launch selected UPI app WITHOUT amount lock (avoids limit error) & auto-copy exact amount
+            window.openSelectedUpiApp(false);
 
             if (db) {
                 activePaymentListenerRef = ref(db, 'upi_payments/latest');
