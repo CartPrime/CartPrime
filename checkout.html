@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome (Primary + Fallback) -->
+    <!-- Font Awesome 6.5.1 Free (Primary + Fallback) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
 
@@ -139,23 +139,68 @@
             margin: 8px 0;
             text-align: left;
             line-height: 1.4;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
         }
         .cp-limit-alert.warn {
             background: #fff7ed;
             border-color: #fed7aa;
             color: #9a3412;
         }
+        .cp-open-app-btn {
+            width: 100%;
+            margin: 10px 0 8px;
+            background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
+            color: #ffffff;
+            border: 1.5px solid #f59e0b;
+            border-radius: 14px;
+            padding: 13px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+        }
+        .cp-open-app-btn:hover {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0b0b0f;
+        }
         .cp-step-box {
             background: #fffbeb;
             border: 1.5px solid #fde68a;
             border-radius: 16px;
             padding: 12px;
-            margin: 10px 0;
+            margin: 8px 0;
             text-align: left;
         }
+        .cp-qr-toggle-btn {
+            width: 100%;
+            margin: 8px 0 4px;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            color: #334155;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .cp-qr-toggle-btn:hover {
+            border-color: #f59e0b;
+            background: #fffbeb;
+            color: #92400e;
+        }
         .cp-qr-box {
-            width: 156px;
-            height: 156px;
+            width: 164px;
+            height: 164px;
             margin: 8px auto;
             padding: 8px;
             background: #ffffff;
@@ -175,7 +220,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin: 8px 0 4px;
+            margin: 8px 0 2px;
         }
         .cp-copy-btn {
             background: #ffffff;
@@ -200,7 +245,7 @@
             border: 1px solid #cbd5e1;
             color: #334155;
             font-weight: 700;
-            padding: 7px 12px;
+            padding: 6px 10px;
             border-radius: 10px;
             font-size: 11px;
             cursor: pointer;
@@ -236,6 +281,10 @@
             font-weight: 800;
             color: #dc2626;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .check-icon {
@@ -272,14 +321,14 @@
             box-shadow: 0 3px 10px rgba(11, 11, 15, 0.2);
         }
         .app-logo-badge {
-            width: 24px;
-            height: 24px;
-            border-radius: 7px;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-weight: 900;
-            font-size: 11px;
+            font-size: 12px;
             flex-shrink: 0;
         }
 
@@ -574,48 +623,59 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (No Intent / No ₹2,000 QR Limit) -->
+    <!-- Live Payment Verification Modal (Direct App Launch + Optional QR) -->
     <div id="upiVerifyOverlay" class="cp-overlay hidden">
         <div class="cp-modal-box">
-            <span class="cp-badge-green">No Payment Limit • Direct UPI Transfer</span>
+            <span class="cp-badge-green"><i class="fa-solid fa-shield-halved"></i> No Payment Limit • Direct UPI</span>
             <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 2px;">
                 Pay Exact <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
             </h3>
             <p style="font-size:11px;color:#475569;font-weight:600;margin:0;line-height:1.45;">
-                Pay directly to UPI ID in <b id="activeUpiAppName">UPI App</b> (works up to ₹1,00,000 without any QR/Intent limit).
+                Opening <b id="activeUpiAppName">UPI App</b>. Exact amount is auto-copied — paste &amp; pay to confirm order automatically.
             </p>
+
+            <!-- Primary Action: Launch Selected Payment App -->
+            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp()" class="cp-open-app-btn">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span id="openUpiAppBtnLabel">Open UPI App &amp; Pay</span>
+            </button>
 
             <!-- Limit Protection Notice -->
             <div id="upiLimitNoticeBox" class="cp-limit-alert">
-                <i class="fa-solid fa-circle-info"></i>
-                <span id="upiLimitNoticeText">To avoid GPay/PhonePe ₹2,000 gallery QR limit, copy UPI ID &amp; exact amount below and pay directly.</span>
+                <i class="fa-solid fa-circle-info" style="margin-top:2px;flex-shrink:0;"></i>
+                <span id="upiLimitNoticeText">Amount isn't locked inside the link so GPay/PhonePe won't show a limit error. Paste the copied amount <b id="noticeAmtInline">₹0.00</b> inside your app.</span>
             </div>
 
-            <!-- Primary Method: Direct UPI ID Copy (Zero Limit) -->
+            <!-- Copy Fallback Box -->
             <div class="cp-step-box">
                 <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;">
-                    <i class="fa-solid fa-bolt"></i> STEP 1: COPY UPI ID &amp; EXACT AMOUNT
+                    <i class="fa-solid fa-bolt"></i> QUICK COPY (UPI ID &amp; EXACT AMOUNT)
                 </div>
                 <div style="font-size:11px;color:#475569;font-weight:600;line-height:1.4;">
-                    Open <b id="stepUpiAppName">your UPI app</b> → <b>Pay UPI ID / Number</b> → Paste ID &amp; exact paise amount <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b>.
+                    If your app didn't open, copy UPI ID &amp; exact paise amount <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> and pay in <b id="stepUpiAppName">your UPI app</b>.
                 </div>
 
                 <div class="cp-copy-grid">
                     <button type="button" id="copyUpiBtn" onclick="copyUpiIdValue()" class="cp-copy-btn">
-                        <i class="fa-regular fa-copy"></i>
+                        <i class="fa-solid fa-copy"></i>
                         <span>Copy UPI ID</span>
                     </button>
                     <button type="button" id="copyAmtBtn" onclick="copyExactAmountValue()" class="cp-copy-btn">
-                        <i class="fa-regular fa-copy"></i>
+                        <i class="fa-solid fa-copy"></i>
                         <span>Copy ₹<span id="copyAmtBtnLabel">0.00</span></span>
                     </button>
                 </div>
             </div>
 
-            <!-- Optional Clean QR (No &am= limit trigger) -->
-            <div id="qrSectionWrap" style="margin:8px 0;">
+            <!-- Optional QR Toggle Button (Hidden unless user wants QR) -->
+            <button type="button" id="toggleQrBtn" onclick="toggleOptionalQr()" class="cp-qr-toggle-btn">
+                <i class="fa-solid fa-qrcode" style="color:#d97706;"></i>
+                <span id="toggleQrBtnText">Show QR Code (Optional)</span>
+            </button>
+
+            <div id="qrSectionWrap" class="hidden" style="margin:8px 0;padding:10px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                    <span style="font-size:11px;font-weight:800;color:#334155;">Or Scan Clean QR (Camera):</span>
+                    <span style="font-size:11px;font-weight:800;color:#334155;">Scan QR (Camera):</span>
                     <button type="button" onclick="downloadQrImage()" class="cp-secondary-btn">
                         <i class="fa-solid fa-download"></i> Save QR
                     </button>
@@ -649,7 +709,7 @@
             </div>
 
             <button type="button" onclick="cancelUpiVerification()" class="cp-cancel-btn">
-                Cancel Payment
+                <i class="fa-solid fa-xmark"></i> Cancel Payment
             </button>
         </div>
     </div>
@@ -701,7 +761,7 @@
 
         <!-- Trust Highlights Strip -->
         <div class="trust-strip">
-            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-shield-check" style="color:#f59e0b;"></i><span>100% Genuine</span></div>
+            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-shield-halved" style="color:#f59e0b;"></i><span>100% Genuine</span></div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
             <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-truck-fast" style="color:#059669;"></i><span>Free Shipping</span></div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
@@ -736,7 +796,7 @@
                 <div id="addressCardsList"></div>
                 <button type="button" onclick="openNewAddressForm()" class="add-dashed-btn">
                     <i class="fa-solid fa-circle-plus" style="color:#d97706;font-size:15px;"></i>
-                    <span>+ Add New Delivery Address</span>
+                    <span>Add New Delivery Address</span>
                 </button>
             </div>
 
@@ -758,11 +818,11 @@
                 <div class="form-grid-2">
                     <div>
                         <label class="field-label">Full Name *</label>
-                        <input type="text" id="custName" placeholder="Enter your full name" class="prime-input">
+                        <input type="text" id="custName" placeholder="Enter your full name" autocomplete="name" class="prime-input">
                     </div>
                     <div>
                         <label class="field-label">Mobile Number *</label>
-                        <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" class="prime-input">
+                        <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" autocomplete="tel-national" class="prime-input">
                     </div>
                 </div>
 
@@ -798,7 +858,7 @@
                     </div>
                     <div>
                         <label class="field-label">Pincode *</label>
-                        <input type="text" id="pincode" placeholder="6-digit Pincode" maxlength="6" class="prime-input">
+                        <input type="text" id="pincode" placeholder="6-digit Pincode" maxlength="6" inputmode="numeric" class="prime-input">
                     </div>
                 </div>
 
@@ -824,12 +884,12 @@
             <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;font-size:15px;">
-                            UPI
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;font-size:17px;">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Direct UPI &amp; Clean QR</span>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI App Pay</span>
                                 <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">NO LIMIT</span>
                             </div>
                             <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
@@ -854,27 +914,27 @@
                         <p style="font-size:11px;font-weight:800;color:#334155;margin:0 0 8px;">Select UPI App:</p>
                         <div class="upi-grid" id="upiAppsGrid">
                             <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
-                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;">UPI</span>
+                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Any UPI App</span>
                             </button>
                             <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;">G</span>
+                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-brands fa-google-pay"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Google Pay</span>
                             </button>
                             <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;">Pe</span>
+                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;"><i class="fa-solid fa-mobile-screen-button"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">PhonePe</span>
                             </button>
                             <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;">Pt</span>
+                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;"><i class="fa-solid fa-wallet"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Paytm</span>
                             </button>
                             <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;">B</span>
+                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;"><i class="fa-solid fa-building-columns"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">BHIM UPI</span>
                             </button>
                             <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;">•••</span>
+                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;"><i class="fa-solid fa-ellipsis"></i></span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Other UPI</span>
                             </button>
                         </div>
@@ -886,8 +946,8 @@
             <div id="codOptionCard" onclick="selectPaymentMethod('COD')" class="pay-option-card">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;font-size:13px;">
-                            COD
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;font-size:17px;">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
@@ -906,9 +966,9 @@
 
         <!-- Safe Checkout Assurance Box -->
         <div class="money-safe-strip">
-            <i class="fa-solid fa-shield-check" style="color:#d97706;font-size:20px;flex-shrink:0;"></i>
+            <i class="fa-solid fa-shield-halved" style="color:#d97706;font-size:20px;flex-shrink:0;"></i>
             <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
-                Paying <b>CartPrime</b> directly via UPI ID or clean QR (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.
+                Paying <b>CartPrime</b> directly in your UPI app (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.
             </p>
         </div>
 
@@ -931,7 +991,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, set, get, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const UPI_ID = "9778722796@nyes";
         const UPI_PAYEE_NAME = "CartPrime";
@@ -970,6 +1030,7 @@
         let currentExactAmountStr = '0.00';
         let currentExactAmountNum = 0;
         let currentTempOrderId = null;
+        let isQrVisible = false;
 
         let activePaymentListenerRef = null;
         let verifyCountdownInterval = null;
@@ -1010,7 +1071,7 @@
             backLinkEl.href = getProductRedirectUrl();
         }
 
-        function copyTextToClipboard(text, label, btnId) {
+        function copyTextToClipboard(text, label, btnId, silentToast = false) {
             if (!text) return;
             const markCopied = () => {
                 if (btnId) {
@@ -1021,38 +1082,80 @@
                         setTimeout(() => { btn.innerHTML = prevHtml; }, 1400);
                     }
                 }
-                Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+                if (!silentToast) {
+                    Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+                }
             };
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, label, markCopied));
+                navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, label, markCopied, silentToast));
             } else {
-                fallbackCopy(text, label, markCopied);
+                fallbackCopy(text, label, markCopied, silentToast);
             }
         }
 
-        function fallbackCopy(text, label, onSuccess) {
+        function fallbackCopy(text, label, onSuccess, silentToast = false) {
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            document.execCommand('copy');
+            try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(ta);
             if (onSuccess) onSuccess();
-            else Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+            else if (!silentToast) Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
         }
 
         window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID', 'copyUpiBtn');
         window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount', 'copyAmtBtn');
+
+        // Build UPI launch URL without &am= so UPI apps do NOT enforce the P2P QR/Intent payment limit
+        function getUpiLaunchUrls(appName) {
+            const baseQuery = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
+            const genericUrl = `upi://pay?${baseQuery}`;
+            if (appName === 'Google Pay') return { primary: `tez://upi/pay?${baseQuery}`, fallback: genericUrl };
+            if (appName === 'PhonePe') return { primary: `phonepe://pay?${baseQuery}`, fallback: genericUrl };
+            if (appName === 'Paytm') return { primary: `paytmmp://pay?${baseQuery}`, fallback: genericUrl };
+            return { primary: genericUrl, fallback: genericUrl };
+        }
+
+        window.openSelectedUpiApp = () => {
+            if (currentExactAmountStr && currentExactAmountStr !== '0.00') {
+                copyTextToClipboard(currentExactAmountStr, `Amount ₹${currentExactAmountStr}`, 'copyAmtBtn', true);
+            }
+            const { primary, fallback } = getUpiLaunchUrls(selectedUpiApp);
+
+            Swal.fire({
+                toast: true,
+                position: 'top',
+                icon: 'info',
+                title: `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp}...`,
+                showConfirmButton: false,
+                timer: 2000
+            });
+
+            const link = document.createElement('a');
+            link.href = primary;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            if (primary !== fallback) {
+                setTimeout(() => {
+                    if (!document.hidden) {
+                        window.location.href = fallback;
+                    }
+                }, 1100);
+            }
+        };
 
         function renderDynamicQr(exactAmount, orderId, includeAmount = false) {
             const container = document.getElementById('dynamicQrContainer');
             if (!container) return;
             container.innerHTML = '';
 
-            // Default QR omits &am= & &tn= so UPI apps do NOT enforce the P2P QR/Intent payment limit
             let qrPayload = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
             if (includeAmount && Number(exactAmount) <= 2000) {
                 qrPayload += `&am=${Number(exactAmount).toFixed(2)}&tn=${encodeURIComponent(`${UPI_PAYEE_NAME} ${orderId}`)}`;
@@ -1061,8 +1164,8 @@
             if (typeof window.QRCode === 'function') {
                 new window.QRCode(container, {
                     text: qrPayload,
-                    width: 140,
-                    height: 140,
+                    width: 148,
+                    height: 148,
                     colorDark: '#0f172a',
                     colorLight: '#ffffff',
                     correctLevel: window.QRCode.CorrectLevel.M
@@ -1075,6 +1178,21 @@
                 container.appendChild(img);
             }
         }
+
+        window.toggleOptionalQr = () => {
+            isQrVisible = !isQrVisible;
+            const qrWrap = document.getElementById('qrSectionWrap');
+            const toggleText = document.getElementById('toggleQrBtnText');
+            if (isQrVisible) {
+                qrWrap.classList.remove('hidden');
+                toggleText.textContent = 'Hide QR Code';
+                const toggleInput = document.getElementById('qrIncludeAmountToggle');
+                renderDynamicQr(currentExactAmountNum, currentTempOrderId, !!(toggleInput && toggleInput.checked));
+            } else {
+                qrWrap.classList.add('hidden');
+                toggleText.textContent = 'Show QR Code (Optional)';
+            }
+        };
 
         window.toggleQrAmountMode = () => {
             const toggle = document.getElementById('qrIncludeAmountToggle');
@@ -1136,8 +1254,8 @@
                 upiCheck.className = 'radio-circle radio-active-amber';
                 codCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.remove('hidden');
-                btnLabel.textContent = 'Pay CartPrime via UPI';
-                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly via UPI ID or clean QR (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.`;
+                btnLabel.textContent = `Pay via ${selectedUpiApp}`;
+                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
@@ -1156,7 +1274,7 @@
             document.querySelectorAll('#upiAppsGrid .upi-app-chip').forEach(btn => {
                 btn.classList.toggle('selected', btn.getAttribute('data-app') === appName);
             });
-            document.getElementById('confirmBtnLabel').textContent = 'Pay CartPrime via UPI';
+            document.getElementById('confirmBtnLabel').textContent = `Pay via ${appName}`;
         };
 
         const parsePrice = (priceStr) => {
@@ -1170,15 +1288,72 @@
 
         const cleanPhone = (val) => val ? val.toString().replace(/\D/g, '').slice(-10) : "";
 
-        // Address Management
+        // Address & Profile Auto-Fill Management
         let savedAddresses = [];
         let selectedAddressId = null;
         let editingAddressId = null;
 
         function getStoredUserProfile() {
-            const name = localStorage.getItem('userName') || localStorage.getItem('cartPrime_Name') || '';
-            const phone = cleanPhone(localStorage.getItem('userPhone') || localStorage.getItem('cartPrime_Phone'));
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlName = (urlParams.get('name') || '').trim();
+            const urlPhone = cleanPhone(urlParams.get('phone'));
+
+            const lsName = (
+                localStorage.getItem('userName') ||
+                localStorage.getItem('cartPrime_Name') ||
+                localStorage.getItem('cartPrime_UserName') ||
+                localStorage.getItem('name') ||
+                ''
+            ).trim();
+
+            const lsPhone = cleanPhone(
+                localStorage.getItem('userPhone') ||
+                localStorage.getItem('cartPrime_Phone') ||
+                localStorage.getItem('cartPrime_LastOrderPhone') ||
+                localStorage.getItem('phone')
+            );
+
+            const orderName = (orderInfo.customerName || orderInfo.name || orderInfo.userName || '').trim();
+            const orderPhone = cleanPhone(orderInfo.customerPhone || orderInfo.phone || orderInfo.userPhone);
+
+            const authName = (auth && auth.currentUser && auth.currentUser.displayName ? auth.currentUser.displayName : '').trim();
+            const authPhone = cleanPhone(auth && auth.currentUser ? auth.currentUser.phoneNumber : '');
+
+            const savedAddrName = (savedAddresses[0]?.name || '').trim();
+            const savedAddrPhone = cleanPhone(savedAddresses[0]?.phone);
+
+            const name = urlName || lsName || orderName || authName || savedAddrName || '';
+            const phone = urlPhone || lsPhone || orderPhone || authPhone || savedAddrPhone || '';
+
+            if (name && !localStorage.getItem('userName')) localStorage.setItem('userName', name);
+            if (phone.length === 10 && !localStorage.getItem('userPhone')) localStorage.setItem('userPhone', phone);
+
             return { name, phone };
+        }
+
+        function applyAutoFillProfile(force = false) {
+            const { name, phone } = getStoredUserProfile();
+            const nameEl = document.getElementById('custName');
+            const phoneEl = document.getElementById('custPhone');
+            if (nameEl && name && (force || !nameEl.value.trim())) {
+                nameEl.value = name;
+            }
+            if (phoneEl && phone && (force || !phoneEl.value.trim())) {
+                phoneEl.value = phone;
+            }
+        }
+
+        function syncProfileFromFirebase(phone) {
+            if (!db || !phone || phone.length !== 10) return;
+            get(ref(db, `users/${phone}`)).then((snapshot) => {
+                if (!snapshot.exists()) return;
+                const data = snapshot.val() || {};
+                const dbName = (data.name || '').trim();
+                if (dbName) {
+                    localStorage.setItem('userName', dbName);
+                    applyAutoFillProfile(false);
+                }
+            }).catch(() => {});
         }
 
         function loadSavedAddressesFromStorage() {
@@ -1203,10 +1378,10 @@
                 listView.classList.add('hidden');
                 formView.classList.remove('hidden');
                 headerAddBtn.classList.add('hidden');
-                const { name, phone } = getStoredUserProfile();
-                if (name) document.getElementById('custName').value = name;
-                if (phone) document.getElementById('custPhone').value = phone;
-                document.getElementById('state').value = 'Kerala';
+                applyAutoFillProfile(false);
+                if (!document.getElementById('state').value) {
+                    document.getElementById('state').value = 'Kerala';
+                }
                 return;
             }
 
@@ -1246,9 +1421,7 @@
         window.selectAddress = (id) => { selectedAddressId = id; saveAddressesToLocalStorage(); renderAddressCards(); };
         window.openNewAddressForm = () => {
             editingAddressId = null;
-            const { name, phone } = getStoredUserProfile();
-            document.getElementById('custName').value = name;
-            document.getElementById('custPhone').value = phone;
+            applyAutoFillProfile(true);
             document.getElementById('house').value = '';
             document.getElementById('area').value = '';
             document.getElementById('city').value = '';
@@ -1261,9 +1434,10 @@
         window.editAddress = (id) => {
             const addr = savedAddresses.find(a => a.id === id);
             if (!addr) return;
+            const fallbackProfile = getStoredUserProfile();
             editingAddressId = id;
-            document.getElementById('custName').value = addr.name;
-            document.getElementById('custPhone').value = addr.phone;
+            document.getElementById('custName').value = addr.name || fallbackProfile.name;
+            document.getElementById('custPhone').value = addr.phone || fallbackProfile.phone;
             document.getElementById('house').value = addr.house;
             document.getElementById('area').value = addr.area || '';
             document.getElementById('city').value = addr.city;
@@ -1329,10 +1503,21 @@
 
         loadSavedAddressesFromStorage();
         renderAddressCards();
+        applyAutoFillProfile(false);
+
+        const initialProfile = getStoredUserProfile();
+        if (initialProfile.phone && !initialProfile.name) {
+            syncProfileFromFirebase(initialProfile.phone);
+        }
 
         if (auth) {
             onAuthStateChanged(auth, (user) => {
-                if (user) currentUserId = user.uid;
+                if (user) {
+                    currentUserId = user.uid;
+                    applyAutoFillProfile(false);
+                    const authPhone = cleanPhone(user.phoneNumber);
+                    if (authPhone) syncProfileFromFirebase(authPhone);
+                }
             });
         }
 
@@ -1508,13 +1693,20 @@
             currentTempOrderId = tempOrderId;
             const paymentStartedAt = Math.floor(Date.now() / 1000) - 5;
 
+            // Keep QR hidden by default unless user clicks "Show QR Code (Optional)"
+            isQrVisible = false;
+            document.getElementById('qrSectionWrap').classList.add('hidden');
+            document.getElementById('toggleQrBtnText').textContent = 'Show QR Code (Optional)';
+
             document.getElementById('exactPayAmountText').textContent = `₹${exactAmountStr}`;
             document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
             document.getElementById('stepExactAmountHint').textContent = `₹${exactAmountStr}`;
+            document.getElementById('noticeAmtInline').textContent = `₹${exactAmountStr}`;
             document.getElementById('copyAmtBtnLabel').textContent = exactAmountStr;
             document.getElementById('displayUpiIdText').textContent = UPI_ID;
             document.getElementById('activeUpiAppName').textContent = upiApp;
             document.getElementById('stepUpiAppName').textContent = upiApp;
+            document.getElementById('openUpiAppBtnLabel').textContent = `Open ${upiApp} & Pay ₹${exactAmountStr}`;
             document.getElementById('verifyTimerText').textContent = '05:00';
 
             const limitBox = document.getElementById('upiLimitNoticeBox');
@@ -1525,17 +1717,18 @@
 
             if (exactAmountToPay > 2000) {
                 limitBox.classList.add('warn');
-                limitText.textContent = `Amount is above ₹2,000: Do NOT scan QR from phone Gallery (UPI apps block gallery QR > ₹2,000). Use Step 1 (Copy UPI ID & Amount) or scan QR with another phone camera.`;
+                limitText.innerHTML = `Amount is above ₹2,000 (Gallery QR is capped at ₹2,000). Paste copied amount <b>₹${exactAmountStr}</b> inside <b>${upiApp}</b> and pay directly.`;
                 if (toggleWrap) toggleWrap.classList.add('hidden');
             } else {
                 limitBox.classList.remove('warn');
-                limitText.textContent = `QR has no locked amount so GPay/PhonePe won't show a limit error. Copy UPI ID & exact paise (₹${exactAmountStr}) to auto-verify.`;
+                limitText.innerHTML = `Amount isn't locked inside the link so GPay/PhonePe won't show a limit error. Paste copied amount <b>₹${exactAmountStr}</b> inside your app.`;
                 if (toggleWrap) toggleWrap.classList.remove('hidden');
             }
 
-            // Render clean QR without &am= by default to avoid P2P QR payment limit errors
-            renderDynamicQr(exactAmountToPay, tempOrderId, false);
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
+
+            // Immediately copy exact amount & launch selected UPI app
+            window.openSelectedUpiApp();
 
             if (db) {
                 activePaymentListenerRef = ref(db, 'upi_payments/latest');
