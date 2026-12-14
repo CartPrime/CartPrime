@@ -11,10 +11,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome 6.5.1 Free (Primary + Fallback) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
-
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -39,6 +35,14 @@
             padding-bottom: 48px;
         }
         .hidden { display: none !important; }
+        .svg-ico {
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        .spin-ico {
+            animation: cpSpin 0.9s linear infinite;
+        }
 
         /* Modals & Overlays */
         .cp-overlay {
@@ -106,7 +110,9 @@
         @keyframes cpSpin { to { transform: rotate(360deg); } }
 
         .cp-badge-amber {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             font-size: 10px;
             font-weight: 800;
             text-transform: uppercase;
@@ -117,7 +123,9 @@
             border-radius: 999px;
         }
         .cp-badge-green {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             font-size: 10px;
             font-weight: 800;
             text-transform: uppercase;
@@ -128,29 +136,9 @@
             border-radius: 999px;
             border: 1px solid #bbf7d0;
         }
-        .cp-limit-alert {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e40af;
-            border-radius: 12px;
-            padding: 8px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            margin: 8px 0;
-            text-align: left;
-            line-height: 1.4;
-            display: flex;
-            align-items: flex-start;
-            gap: 7px;
-        }
-        .cp-limit-alert.warn {
-            background: #fff7ed;
-            border-color: #fed7aa;
-            color: #9a3412;
-        }
         .cp-open-app-btn {
             width: 100%;
-            margin: 10px 0 8px;
+            margin: 10px 0 6px;
             background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
             color: #ffffff;
             border: 1.5px solid #f59e0b;
@@ -168,6 +156,25 @@
         .cp-open-app-btn:hover {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             color: #0b0b0f;
+        }
+        .cp-nolimit-btn {
+            width: 100%;
+            margin: 0 0 8px;
+            background: #fff7ed;
+            color: #9a3412;
+            border: 1.5px solid #fdba74;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .cp-nolimit-btn:hover {
+            background: #ffedd5;
         }
         .cp-step-box {
             background: #fffbeb;
@@ -237,9 +244,7 @@
             gap: 6px;
             box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);
         }
-        .cp-copy-btn:hover {
-            background: #fef3c7;
-        }
+        .cp-copy-btn:hover { background: #fef3c7; }
         .cp-secondary-btn {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
@@ -294,7 +299,6 @@
             border-radius: 50%;
             background: linear-gradient(135deg, #22c55e, #16a34a);
             color: #ffffff;
-            font-size: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -321,8 +325,8 @@
             box-shadow: 0 3px 10px rgba(11, 11, 15, 0.2);
         }
         .app-logo-badge {
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
@@ -361,7 +365,6 @@
             justify-content: center;
             text-decoration: none;
             font-weight: 800;
-            font-size: 14px;
         }
         .main-wrap {
             max-width: 672px;
@@ -375,11 +378,11 @@
             background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.05), rgba(16, 185, 129, 0.12));
             border: 1px solid rgba(251, 191, 36, 0.45);
             border-radius: 16px;
-            padding: 12px;
+            padding: 12px 8px;
             display: flex;
             align-items: center;
             justify-content: space-around;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #0f172a;
         }
@@ -586,7 +589,7 @@
             color: #0b0b0f;
         }
         .flex-between { display: flex; align-items: center; justify-content: space-between; }
-        .flex-center { display: flex; align-items: center; gap: 10px; }
+        .flex-center { display: flex; align-items: center; gap: 8px; }
         .radio-circle {
             width: 24px;
             height: 24px;
@@ -594,7 +597,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
             flex-shrink: 0;
         }
         .radio-active-amber { background: #f59e0b; color: #0b0b0f; }
@@ -623,45 +625,49 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (Direct App Launch + Optional QR) -->
+    <!-- Live Payment Verification Modal (Auto-Amount App Launch + No-Limit Fallback + Optional QR) -->
     <div id="upiVerifyOverlay" class="cp-overlay hidden">
         <div class="cp-modal-box">
-            <span class="cp-badge-green"><i class="fa-solid fa-shield-halved"></i> No Payment Limit • Direct UPI</span>
+            <span class="cp-badge-green">
+                <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                Secure UPI Auto-Verify
+            </span>
             <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 2px;">
                 Pay Exact <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
             </h3>
             <p style="font-size:11px;color:#475569;font-weight:600;margin:0;line-height:1.45;">
-                Opening <b id="activeUpiAppName">UPI App</b>. Exact amount is auto-copied — paste &amp; pay to confirm order automatically.
+                Opening <b id="activeUpiAppName">UPI App</b> with exact amount <b id="subExactAmountHint">₹0.00</b>. Complete payment to confirm your order automatically.
             </p>
 
-            <!-- Primary Action: Launch Selected Payment App -->
-            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp()" class="cp-open-app-btn">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <!-- Primary Action: Launch Selected Payment App with Auto Amount -->
+            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp(true)" class="cp-open-app-btn">
+                <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 <span id="openUpiAppBtnLabel">Open UPI App &amp; Pay</span>
             </button>
 
-            <!-- Limit Protection Notice -->
-            <div id="upiLimitNoticeBox" class="cp-limit-alert">
-                <i class="fa-solid fa-circle-info" style="margin-top:2px;flex-shrink:0;"></i>
-                <span id="upiLimitNoticeText">Amount isn't locked inside the link so GPay/PhonePe won't show a limit error. Paste the copied amount <b id="noticeAmtInline">₹0.00</b> inside your app.</span>
-            </div>
+            <!-- No-Limit Mode Fallback Button (If Personal VPA Hits App Limit) -->
+            <button type="button" onclick="openSelectedUpiApp(false)" class="cp-nolimit-btn">
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Limit Error in App? Open Without Amount Lock (No Limit)</span>
+            </button>
 
             <!-- Copy Fallback Box -->
             <div class="cp-step-box">
-                <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;">
-                    <i class="fa-solid fa-bolt"></i> QUICK COPY (UPI ID &amp; EXACT AMOUNT)
+                <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
+                    <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    MANUAL PAY / COPY (ZERO LIMIT)
                 </div>
                 <div style="font-size:11px;color:#475569;font-weight:600;line-height:1.4;">
-                    If your app didn't open, copy UPI ID &amp; exact paise amount <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> and pay in <b id="stepUpiAppName">your UPI app</b>.
+                    Copy UPI ID &amp; exact paise <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> and pay directly in <b id="stepUpiAppName">your UPI app</b>.
                 </div>
 
                 <div class="cp-copy-grid">
                     <button type="button" id="copyUpiBtn" onclick="copyUpiIdValue()" class="cp-copy-btn">
-                        <i class="fa-solid fa-copy"></i>
+                        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         <span>Copy UPI ID</span>
                     </button>
                     <button type="button" id="copyAmtBtn" onclick="copyExactAmountValue()" class="cp-copy-btn">
-                        <i class="fa-solid fa-copy"></i>
+                        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         <span>Copy ₹<span id="copyAmtBtnLabel">0.00</span></span>
                     </button>
                 </div>
@@ -669,7 +675,7 @@
 
             <!-- Optional QR Toggle Button (Hidden unless user wants QR) -->
             <button type="button" id="toggleQrBtn" onclick="toggleOptionalQr()" class="cp-qr-toggle-btn">
-                <i class="fa-solid fa-qrcode" style="color:#d97706;"></i>
+                <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h3"/></svg>
                 <span id="toggleQrBtnText">Show QR Code (Optional)</span>
             </button>
 
@@ -677,7 +683,8 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
                     <span style="font-size:11px;font-weight:800;color:#334155;">Scan QR (Camera):</span>
                     <button type="button" onclick="downloadQrImage()" class="cp-secondary-btn">
-                        <i class="fa-solid fa-download"></i> Save QR
+                        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Save QR
                     </button>
                 </div>
                 <div id="dynamicQrContainer" class="cp-qr-box"></div>
@@ -709,7 +716,8 @@
             </div>
 
             <button type="button" onclick="cancelUpiVerification()" class="cp-cancel-btn">
-                <i class="fa-solid fa-xmark"></i> Cancel Payment
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Cancel Payment
             </button>
         </div>
     </div>
@@ -720,14 +728,14 @@
             <div id="processingState" style="padding:14px 0;">
                 <div class="cp-spinner-wrap">
                     <div class="cp-spinner-ring"></div>
-                    <i class="fa-solid fa-bag-shopping" style="color:#f59e0b;font-size:20px;"></i>
+                    <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 </div>
                 <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 4px;" id="processTitle">Confirming Your Order...</h3>
                 <p style="font-size:12px;color:#64748b;font-weight:500;margin:0;" id="processSubText">Securing your order details</p>
             </div>
             <div id="successState" class="hidden" style="padding:8px 0;">
                 <div class="check-icon">
-                    <i class="fa-solid fa-check"></i>
+                    <svg class="svg-ico" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 6px;">Order Placed Successfully!</h3>
                 <p style="font-size:12px;color:#64748b;font-weight:500;margin:0 0 14px;">Payment verified. Thank you for shopping with CartPrime.</p>
@@ -740,7 +748,7 @@
     <header class="prime-glass-header">
         <div class="header-inner">
             <a id="headerBackLink" href="index.html" class="back-btn" onclick="return handleBackNavigation(event);">
-                <i class="fa-solid fa-arrow-left" style="font-size:14px;"></i>
+                <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             </a>
             <div class="flex-center">
                 <div class="brand-logo-mark">CP</div>
@@ -751,7 +759,7 @@
                 </span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:8px;border:1px solid #a7f3d0;">
-                <i class="fa-solid fa-lock" style="font-size:10px;"></i>
+                <svg class="svg-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span>SSL</span>
             </div>
         </div>
@@ -761,17 +769,29 @@
 
         <!-- Trust Highlights Strip -->
         <div class="trust-strip">
-            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-shield-halved" style="color:#f59e0b;"></i><span>100% Genuine</span></div>
+            <div class="flex-center" style="gap:5px;">
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>100% Genuine</span>
+            </div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
-            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-truck-fast" style="color:#059669;"></i><span>Free Shipping</span></div>
+            <div class="flex-center" style="gap:5px;">
+                <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <span>Free Shipping</span>
+            </div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
-            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span>No-Limit UPI &amp; COD</span></div>
+            <div class="flex-center" style="gap:5px;">
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Instant UPI &amp; COD</span>
+            </div>
         </div>
 
         <!-- Order Summary Card -->
         <div class="prime-card">
             <div class="section-label">
-                <span class="flex-center" style="gap:6px;"><i class="fa-solid fa-cart-shopping" style="color:#f59e0b;"></i> Items in Order</span>
+                <span class="flex-center" style="gap:6px;">
+                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Items in Order
+                </span>
                 <span style="font-size:10px;font-weight:700;color:#d97706;background:#fffbeb;padding:2px 8px;border-radius:999px;border:1px solid #fde68a;">Verified Seller</span>
             </div>
             <div id="productPreview"></div>
@@ -782,32 +802,35 @@
             <div class="flex-between" style="border-bottom:1px solid #f1f5f9;padding-bottom:10px;margin-bottom:12px;">
                 <div>
                     <div style="font-size:12px;font-weight:800;color:#1e293b;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:8px;">
-                        <i class="fa-solid fa-location-dot" style="color:#f59e0b;font-size:14px;"></i>
+                        <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         <span>Delivery Address</span>
                     </div>
                     <p style="font-size:11px;font-weight:500;color:#64748b;margin:2px 0 0;" id="addressHeaderSubText">Select your delivery destination</p>
                 </div>
-                <button type="button" id="headerAddNewAddrBtn" onclick="openNewAddressForm()" class="hidden" style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;padding:6px 12px;border-radius:12px;border:1px solid #fcd34d;cursor:pointer;">
-                    <i class="fa-solid fa-plus"></i> Add New
+                <button type="button" id="headerAddNewAddrBtn" onclick="openNewAddressForm()" class="hidden" style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;padding:6px 12px;border-radius:12px;border:1px solid #fcd34d;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                    <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add New
                 </button>
             </div>
 
             <div id="savedAddressesListView">
                 <div id="addressCardsList"></div>
                 <button type="button" onclick="openNewAddressForm()" class="add-dashed-btn">
-                    <i class="fa-solid fa-circle-plus" style="color:#d97706;font-size:15px;"></i>
+                    <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                     <span>Add New Delivery Address</span>
                 </button>
             </div>
 
             <div id="addressFormView" class="hidden">
                 <div class="flex-between" style="background:#f8fafc;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;">
-                    <span id="formModeTitle" style="font-size:12px;font-weight:800;color:#1e293b;">
-                        <i class="fa-solid fa-house-chimney" style="color:#f59e0b;"></i> Add New Address
+                    <span id="formModeTitle" style="font-size:12px;font-weight:800;color:#1e293b;display:inline-flex;align-items:center;gap:6px;">
+                        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Add New Address
                     </span>
                     <div class="flex-center" style="gap:8px;">
-                        <button type="button" onclick="getCurrentLocation()" style="font-size:11px;font-weight:800;color:#b45309;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #fde68a;cursor:pointer;">
-                            <i class="fa-solid fa-location-crosshairs" style="color:#f59e0b;"></i> <span id="locBtnText">Locate</span>
+                        <button type="button" onclick="getCurrentLocation()" style="font-size:11px;font-weight:800;color:#b45309;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #fde68a;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+                            <span id="locBtnIcon"><svg class="svg-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></span>
+                            <span id="locBtnText">Locate</span>
                         </button>
                         <button type="button" id="cancelFormBtn" onclick="cancelAddressForm()" class="hidden" style="font-size:11px;font-weight:700;color:#475569;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
                             Cancel
@@ -868,7 +891,7 @@
                 </div>
 
                 <button type="button" onclick="saveAddressFromForm()" class="save-addr-btn">
-                    <i class="fa-solid fa-floppy-disk"></i>
+                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                     <span id="saveAddrBtnText">Save &amp; Deliver to this Address</span>
                 </button>
             </div>
@@ -877,33 +900,36 @@
         <!-- Payment Method (Auto-Verified UPI + COD) -->
         <div class="prime-card">
             <div class="section-label">
-                <span class="flex-center" style="gap:6px;"><i class="fa-solid fa-credit-card" style="color:#f59e0b;"></i> Payment Mode</span>
+                <span class="flex-center" style="gap:6px;">
+                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    Payment Mode
+                </span>
             </div>
 
             <!-- Option 1: Auto-Verified UPI Payment -->
             <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;font-size:17px;">
-                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;">
+                            <svg class="svg-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI App Pay</span>
-                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">NO LIMIT</span>
+                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">AUTO VERIFY</span>
                             </div>
                             <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
                         </div>
                     </div>
                     <div id="upiRadioCheck" class="radio-circle radio-active-amber">
-                        <i class="fa-solid fa-check"></i>
+                        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                 </div>
 
                 <div id="upiDetailsPanel" onclick="event.stopPropagation()" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,191,36,0.45);">
                     <div class="flex-between" style="background:rgba(255,255,255,0.92);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:8px 12px;font-size:11px;margin-bottom:10px;">
                         <div class="flex-center" style="gap:6px;">
-                            <i class="fa-solid fa-store" style="color:#d97706;"></i>
+                            <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>
                             <span style="color:#475569;font-weight:600;">Paying Name:</span>
                             <span style="font-weight:800;color:#0f172a;">CartPrime</span>
                         </div>
@@ -914,27 +940,39 @@
                         <p style="font-size:11px;font-weight:800;color:#334155;margin:0 0 8px;">Select UPI App:</p>
                         <div class="upi-grid" id="upiAppsGrid">
                             <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
-                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;">
+                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Any UPI App</span>
                             </button>
                             <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-brands fa-google-pay"></i></span>
+                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;">
+                                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Google Pay</span>
                             </button>
                             <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;">
+                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">PhonePe</span>
                             </button>
                             <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;"><i class="fa-solid fa-wallet"></i></span>
+                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;">
+                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Paytm</span>
                             </button>
                             <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;"><i class="fa-solid fa-building-columns"></i></span>
+                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;">
+                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">BHIM UPI</span>
                             </button>
                             <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;"><i class="fa-solid fa-ellipsis"></i></span>
+                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;">
+                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                                </span>
                                 <span style="font-size:12px;font-weight:800;color:#0f172a;">Other UPI</span>
                             </button>
                         </div>
@@ -946,8 +984,8 @@
             <div id="codOptionCard" onclick="selectPaymentMethod('COD')" class="pay-option-card">
                 <div class="flex-between">
                     <div class="flex-center">
-                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;font-size:17px;">
-                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;">
+                            <svg class="svg-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
@@ -958,7 +996,7 @@
                         </div>
                     </div>
                     <div id="codRadioCheck" class="radio-circle radio-inactive">
-                        <i class="fa-solid fa-check"></i>
+                        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                 </div>
             </div>
@@ -966,9 +1004,9 @@
 
         <!-- Safe Checkout Assurance Box -->
         <div class="money-safe-strip">
-            <i class="fa-solid fa-shield-halved" style="color:#d97706;font-size:20px;flex-shrink:0;"></i>
+            <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
-                Paying <b>CartPrime</b> directly in your UPI app (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.
+                Paying <b>CartPrime</b> directly in your UPI app with automatic exact amount. Your order auto-confirms as soon as payment arrives.
             </p>
         </div>
 
@@ -976,13 +1014,13 @@
         <button type="button" onclick="placeOrder()" class="prime-order-btn">
             <div class="flex-center">
                 <div style="width:32px;height:32px;border-radius:12px;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;display:flex;align-items:center;justify-content:center;">
-                    <i class="fa-solid fa-bag-shopping"></i>
+                    <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 </div>
-                <span id="confirmBtnLabel">Pay CartPrime via UPI</span>
+                <span id="confirmBtnLabel">Pay via Any UPI App</span>
             </div>
             <div class="flex-center" style="gap:8px;">
                 <span style="font-size:12px;font-weight:800;color:#fbbf24;background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:12px;" id="btnPricePreview">₹0</span>
-                <i class="fa-solid fa-arrow-right" style="font-size:12px;color:#fbbf24;"></i>
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </div>
         </button>
 
@@ -993,8 +1031,11 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getDatabase, ref, set, get, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
+        // TIP: Use a Business / Merchant UPI ID (GPay Business, PhonePe Business, Paytm Business, BharatPe)
+        // for zero limit errors on auto-filled amount intents.
         const UPI_ID = "9778722796@nyes";
         const UPI_PAYEE_NAME = "CartPrime";
+        const MERCHANT_CODE = ""; // Optional: e.g. "5411" if using a registered Merchant UPI ID
 
         const firebaseConfig = {
             apiKey: "AIzaSyDVDcAN5I6Duwb0f5nAIh1sThdK6ELGDGc",
@@ -1034,6 +1075,22 @@
 
         let activePaymentListenerRef = null;
         let verifyCountdownInterval = null;
+
+        const CHECK_SVG = `<svg class="svg-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+        function safeToast(icon, title, timer = 1600) {
+            if (typeof window.Swal !== 'undefined') {
+                window.Swal.fire({ toast: true, position: 'top', icon, title, showConfirmButton: false, timer });
+            }
+        }
+
+        const showAlert = (title, text, icon) => {
+            if (typeof window.Swal !== 'undefined') {
+                window.Swal.fire({ title, text, icon });
+            } else {
+                alert(`${title}\n${text}`);
+            }
+        };
 
         function getProductRedirectUrl(itemObj) {
             const src = itemObj || orderInfo || {};
@@ -1078,13 +1135,11 @@
                     const btn = document.getElementById(btnId);
                     if (btn) {
                         const prevHtml = btn.innerHTML;
-                        btn.innerHTML = `<i class="fa-solid fa-check" style="color:#16a34a;"></i> <span>Copied!</span>`;
+                        btn.innerHTML = `<svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg> <span>Copied!</span>`;
                         setTimeout(() => { btn.innerHTML = prevHtml; }, 1400);
                     }
                 }
-                if (!silentToast) {
-                    Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
-                }
+                if (!silentToast) safeToast('success', `${label} copied`);
             };
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1104,36 +1159,46 @@
             try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(ta);
             if (onSuccess) onSuccess();
-            else if (!silentToast) Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+            else if (!silentToast) safeToast('success', `${label} copied`);
         }
 
         window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID', 'copyUpiBtn');
         window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount', 'copyAmtBtn');
 
-        // Build UPI launch URL without &am= so UPI apps do NOT enforce the P2P QR/Intent payment limit
-        function getUpiLaunchUrls(appName) {
-            const baseQuery = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
-            const genericUrl = `upi://pay?${baseQuery}`;
-            if (appName === 'Google Pay') return { primary: `tez://upi/pay?${baseQuery}`, fallback: genericUrl };
-            if (appName === 'PhonePe') return { primary: `phonepe://pay?${baseQuery}`, fallback: genericUrl };
-            if (appName === 'Paytm') return { primary: `paytmmp://pay?${baseQuery}`, fallback: genericUrl };
+        function buildUpiQuery(withAmount) {
+            let query = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
+            if (withAmount && currentExactAmountStr && currentExactAmountStr !== '0.00') {
+                const tr = `CP${currentTempOrderId || Date.now()}`;
+                query += `&am=${currentExactAmountStr}&tr=${encodeURIComponent(tr)}&tn=${encodeURIComponent(UPI_PAYEE_NAME)}`;
+                if (MERCHANT_CODE) {
+                    query += `&mc=${encodeURIComponent(MERCHANT_CODE)}&mode=02`;
+                }
+            }
+            return query;
+        }
+
+        function getUpiLaunchUrls(appName, withAmount = true) {
+            const query = buildUpiQuery(withAmount);
+            const genericUrl = `upi://pay?${query}`;
+            if (appName === 'Google Pay') return { primary: `tez://upi/pay?${query}`, fallback: genericUrl };
+            if (appName === 'PhonePe') return { primary: `phonepe://pay?${query}`, fallback: genericUrl };
+            if (appName === 'Paytm') return { primary: `paytmmp://pay?${query}`, fallback: genericUrl };
             return { primary: genericUrl, fallback: genericUrl };
         }
 
-        window.openSelectedUpiApp = () => {
+        window.openSelectedUpiApp = (withAmount = true) => {
             if (currentExactAmountStr && currentExactAmountStr !== '0.00') {
                 copyTextToClipboard(currentExactAmountStr, `Amount ₹${currentExactAmountStr}`, 'copyAmtBtn', true);
             }
-            const { primary, fallback } = getUpiLaunchUrls(selectedUpiApp);
+            const { primary, fallback } = getUpiLaunchUrls(selectedUpiApp, withAmount);
 
-            Swal.fire({
-                toast: true,
-                position: 'top',
-                icon: 'info',
-                title: `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp}...`,
-                showConfirmButton: false,
-                timer: 2000
-            });
+            safeToast(
+                'info',
+                withAmount
+                    ? `Opening ${selectedUpiApp} with ₹${currentExactAmountStr}...`
+                    : `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp} (No Limit)...`,
+                2200
+            );
 
             const link = document.createElement('a');
             link.href = primary;
@@ -1158,7 +1223,7 @@
 
             let qrPayload = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
             if (includeAmount && Number(exactAmount) <= 2000) {
-                qrPayload += `&am=${Number(exactAmount).toFixed(2)}&tn=${encodeURIComponent(`${UPI_PAYEE_NAME} ${orderId}`)}`;
+                qrPayload += `&am=${Number(exactAmount).toFixed(2)}&tr=${encodeURIComponent('CP' + orderId)}&tn=${encodeURIComponent(UPI_PAYEE_NAME)}`;
             }
 
             if (typeof window.QRCode === 'function') {
@@ -1207,13 +1272,10 @@
             const img = container.querySelector('img');
             let dataUrl = '';
 
-            if (canvas) {
-                dataUrl = canvas.toDataURL('image/png');
-            } else if (img && img.src) {
-                dataUrl = img.src;
-            }
-
+            if (canvas) dataUrl = canvas.toDataURL('image/png');
+            else if (img && img.src) dataUrl = img.src;
             if (!dataUrl) return;
+
             const a = document.createElement('a');
             a.href = dataUrl;
             a.download = `CartPrime-UPI-QR.png`;
@@ -1255,7 +1317,7 @@
                 codCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.remove('hidden');
                 btnLabel.textContent = `Pay via ${selectedUpiApp}`;
-                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.`;
+                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app with automatic exact amount. Your order auto-confirms as soon as payment arrives.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
@@ -1280,10 +1342,6 @@
         const parsePrice = (priceStr) => {
             if (!priceStr) return 0;
             return parseFloat(priceStr.toString().replace(/[^0-9.]/g, '')) || 0;
-        };
-
-        const showAlert = (title, text, icon) => {
-            Swal.fire({ title, text, icon });
         };
 
         const cleanPhone = (val) => val ? val.toString().replace(/\D/g, '').slice(-10) : "";
@@ -1399,8 +1457,8 @@
                 <div class="addr-card ${isSelected ? 'selected' : ''}" onclick="selectAddress('${addr.id}')">
                     <div class="flex-between">
                         <div class="flex-center">
-                            <div class="radio-circle ${isSelected ? 'radio-active-amber' : 'radio-inactive'}" style="width:20px;height:20px;font-size:10px;">
-                                <i class="fa-solid fa-check"></i>
+                            <div class="radio-circle ${isSelected ? 'radio-active-amber' : 'radio-inactive'}" style="width:20px;height:20px;">
+                                ${CHECK_SVG}
                             </div>
                             <span style="font-weight:800;font-size:14px;color:#0f172a;">${addr.name}</span>
                             <span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 10px;border-radius:999px;">${addr.phone}</span>
@@ -1484,21 +1542,23 @@
         };
 
         window.getCurrentLocation = function() {
-            const locBtnText = document.getElementById('locBtnText');
+            const locBtnIcon = document.getElementById('locBtnIcon');
+            const defaultIcon = `<svg class="svg-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>`;
+            const spinIcon = `<svg class="svg-ico spin-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
             if (!navigator.geolocation) return;
-            locBtnText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            locBtnIcon.innerHTML = spinIcon;
             navigator.geolocation.getCurrentPosition(async (pos) => {
                 try {
                     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
                     const data = await res.json();
-                    locBtnText.textContent = "Locate";
+                    locBtnIcon.innerHTML = defaultIcon;
                     if (data?.address) {
                         document.getElementById('pincode').value = data.address.postcode || "";
                         document.getElementById('city').value = data.address.city || data.address.town || data.address.village || "";
                         document.getElementById('area').value = data.address.suburb || data.address.neighbourhood || "";
                     }
-                } catch (e) { locBtnText.textContent = "Locate"; }
-            }, () => { locBtnText.textContent = "Locate"; });
+                } catch (e) { locBtnIcon.innerHTML = defaultIcon; }
+            }, () => { locBtnIcon.innerHTML = defaultIcon; });
         };
 
         loadSavedAddressesFromStorage();
@@ -1676,11 +1736,7 @@
             const baseAmount = finalOrderPriceNum > 0 ? finalOrderPriceNum : 1;
 
             if (baseAmount >= 100000) {
-                Swal.fire({
-                    title: 'UPI Bank Limit (₹1,00,000)',
-                    text: 'Single UPI transactions above ₹1,00,000 are blocked by banks. Please select Cash on Delivery (COD) for this order.',
-                    icon: 'warning'
-                });
+                showAlert('UPI Bank Limit (₹1,00,000)', 'Single UPI transactions above ₹1,00,000 are blocked by banks. Please select Cash on Delivery (COD) for this order.', 'warning');
                 return;
             }
 
@@ -1701,7 +1757,7 @@
             document.getElementById('exactPayAmountText').textContent = `₹${exactAmountStr}`;
             document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
             document.getElementById('stepExactAmountHint').textContent = `₹${exactAmountStr}`;
-            document.getElementById('noticeAmtInline').textContent = `₹${exactAmountStr}`;
+            document.getElementById('subExactAmountHint').textContent = `₹${exactAmountStr}`;
             document.getElementById('copyAmtBtnLabel').textContent = exactAmountStr;
             document.getElementById('displayUpiIdText').textContent = UPI_ID;
             document.getElementById('activeUpiAppName').textContent = upiApp;
@@ -1709,26 +1765,15 @@
             document.getElementById('openUpiAppBtnLabel').textContent = `Open ${upiApp} & Pay ₹${exactAmountStr}`;
             document.getElementById('verifyTimerText').textContent = '05:00';
 
-            const limitBox = document.getElementById('upiLimitNoticeBox');
-            const limitText = document.getElementById('upiLimitNoticeText');
             const toggleWrap = document.getElementById('qrAutoAmountToggleWrap');
             const toggleInput = document.getElementById('qrIncludeAmountToggle');
             if (toggleInput) toggleInput.checked = false;
-
-            if (exactAmountToPay > 2000) {
-                limitBox.classList.add('warn');
-                limitText.innerHTML = `Amount is above ₹2,000 (Gallery QR is capped at ₹2,000). Paste copied amount <b>₹${exactAmountStr}</b> inside <b>${upiApp}</b> and pay directly.`;
-                if (toggleWrap) toggleWrap.classList.add('hidden');
-            } else {
-                limitBox.classList.remove('warn');
-                limitText.innerHTML = `Amount isn't locked inside the link so GPay/PhonePe won't show a limit error. Paste copied amount <b>₹${exactAmountStr}</b> inside your app.`;
-                if (toggleWrap) toggleWrap.classList.remove('hidden');
-            }
+            if (toggleWrap) toggleWrap.classList.toggle('hidden', exactAmountToPay > 2000);
 
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
 
-            // Immediately copy exact amount & launch selected UPI app
-            window.openSelectedUpiApp();
+            // Launch selected UPI app with automatic exact amount
+            window.openSelectedUpiApp(true);
 
             if (db) {
                 activePaymentListenerRef = ref(db, 'upi_payments/latest');
@@ -1784,15 +1829,19 @@
                 return;
             }
 
-            Swal.fire({
-                title: 'Confirm Order?',
-                text: `Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Confirm Order'
-            }).then((res) => {
-                if (res.isConfirmed) saveFinalOrder(fields, 'COD', null, null);
-            });
+            if (typeof window.Swal !== 'undefined') {
+                window.Swal.fire({
+                    title: 'Confirm Order?',
+                    text: `Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Confirm Order'
+                }).then((res) => {
+                    if (res.isConfirmed) saveFinalOrder(fields, 'COD', null, null);
+                });
+            } else if (confirm(`Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`)) {
+                saveFinalOrder(fields, 'COD', null, null);
+            }
         };
     </script>
 </body>
