@@ -66,7 +66,7 @@
             background: #ffffff;
             border-radius: 24px;
             padding: 20px;
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
             text-align: center;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
@@ -116,14 +116,51 @@
             padding: 4px 10px;
             border-radius: 999px;
         }
+        .cp-badge-green {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #bbf7d0;
+        }
+        .cp-limit-alert {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 8px 0;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .cp-limit-alert.warn {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #9a3412;
+        }
+        .cp-step-box {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 16px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: left;
+        }
         .cp-qr-box {
-            width: 176px;
-            height: 176px;
-            margin: 10px auto;
-            padding: 10px;
+            width: 156px;
+            height: 156px;
+            margin: 8px auto;
+            padding: 8px;
             background: #ffffff;
             border: 2px solid #fde68a;
-            border-radius: 18px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -138,14 +175,14 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin: 10px 0;
+            margin: 8px 0 4px;
         }
         .cp-copy-btn {
-            background: #f8fafc;
-            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            border: 1.5px solid #f59e0b;
             color: #0f172a;
             font-weight: 800;
-            padding: 9px 10px;
+            padding: 10px 8px;
             border-radius: 12px;
             font-size: 11px;
             cursor: pointer;
@@ -153,10 +190,24 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);
         }
         .cp-copy-btn:hover {
-            border-color: #f59e0b;
-            background: #fffbeb;
+            background: #fef3c7;
+        }
+        .cp-secondary-btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
         }
         .cp-info-box {
             background: #f8fafc;
@@ -523,28 +574,57 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (QR + Copy UPI ID — No Intent Limit) -->
+    <!-- Live Payment Verification Modal (No Intent / No ₹2,000 QR Limit) -->
     <div id="upiVerifyOverlay" class="cp-overlay hidden">
         <div class="cp-modal-box">
-            <span class="cp-badge-amber">Paying CartPrime • No Intent Limit</span>
-            <h3 style="font-size:19px;font-weight:800;color:#0f172a;margin:6px 0 2px;">
-                Pay <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
+            <span class="cp-badge-green">No Payment Limit • Direct UPI Transfer</span>
+            <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 2px;">
+                Pay Exact <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
             </h3>
             <p style="font-size:11px;color:#475569;font-weight:600;margin:0;line-height:1.45;">
-                Screenshot/save QR &amp; scan from Gallery in <b id="activeUpiAppName">UPI App</b>, or copy UPI ID &amp; send normally.
+                Pay directly to UPI ID in <b id="activeUpiAppName">UPI App</b> (works up to ₹1,00,000 without any QR/Intent limit).
             </p>
 
-            <!-- Dynamic QR Code -->
-            <div id="dynamicQrContainer" class="cp-qr-box"></div>
+            <!-- Limit Protection Notice -->
+            <div id="upiLimitNoticeBox" class="cp-limit-alert">
+                <i class="fa-solid fa-circle-info"></i>
+                <span id="upiLimitNoticeText">To avoid GPay/PhonePe ₹2,000 gallery QR limit, copy UPI ID &amp; exact amount below and pay directly.</span>
+            </div>
 
-            <!-- Copy UPI ID & Exact Amount -->
-            <div class="cp-copy-grid">
-                <button type="button" onclick="copyUpiIdValue()" class="cp-copy-btn">
-                    <span>Copy UPI ID</span>
-                </button>
-                <button type="button" onclick="copyExactAmountValue()" class="cp-copy-btn">
-                    <span>Copy ₹<span id="copyAmtBtnLabel">0.00</span></span>
-                </button>
+            <!-- Primary Method: Direct UPI ID Copy (Zero Limit) -->
+            <div class="cp-step-box">
+                <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;">
+                    <i class="fa-solid fa-bolt"></i> STEP 1: COPY UPI ID &amp; EXACT AMOUNT
+                </div>
+                <div style="font-size:11px;color:#475569;font-weight:600;line-height:1.4;">
+                    Open <b id="stepUpiAppName">your UPI app</b> → <b>Pay UPI ID / Number</b> → Paste ID &amp; exact paise amount <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b>.
+                </div>
+
+                <div class="cp-copy-grid">
+                    <button type="button" id="copyUpiBtn" onclick="copyUpiIdValue()" class="cp-copy-btn">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy UPI ID</span>
+                    </button>
+                    <button type="button" id="copyAmtBtn" onclick="copyExactAmountValue()" class="cp-copy-btn">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy ₹<span id="copyAmtBtnLabel">0.00</span></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Optional Clean QR (No &am= limit trigger) -->
+            <div id="qrSectionWrap" style="margin:8px 0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:11px;font-weight:800;color:#334155;">Or Scan Clean QR (Camera):</span>
+                    <button type="button" onclick="downloadQrImage()" class="cp-secondary-btn">
+                        <i class="fa-solid fa-download"></i> Save QR
+                    </button>
+                </div>
+                <div id="dynamicQrContainer" class="cp-qr-box"></div>
+                <label id="qrAutoAmountToggleWrap" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:700;color:#64748b;margin-top:4px;cursor:pointer;">
+                    <input type="checkbox" id="qrIncludeAmountToggle" onchange="toggleQrAmountMode()">
+                    <span>Auto-fill amount in QR (only for camera scan ≤ ₹2,000)</span>
+                </label>
             </div>
 
             <div class="cp-info-box">
@@ -557,13 +637,13 @@
                     <span style="font-weight:800;color:#0f172a;">CartPrime</span>
                 </div>
                 <div class="cp-info-row">
-                    <span style="color:#64748b;">Exact Amount:</span>
+                    <span style="color:#64748b;">Exact Amount to Pay:</span>
                     <span style="font-weight:800;color:#15803d;" id="exactPayAmountBadge">₹0.00</span>
                 </div>
                 <div class="cp-info-row">
-                    <span style="color:#64748b;">Auto-Verify Status:</span>
+                    <span style="color:#64748b;">Auto-Verify Timer:</span>
                     <span style="font-weight:800;color:#d97706;display:inline-flex;align-items:center;gap:5px;">
-                        <span class="cp-spinner-dot"></span> <span id="verifyTimerText">03:00</span>
+                        <span class="cp-spinner-dot"></span> <span id="verifyTimerText">05:00</span>
                     </span>
                 </div>
             </div>
@@ -625,7 +705,7 @@
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
             <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-truck-fast" style="color:#059669;"></i><span>Free Shipping</span></div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
-            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span>Instant UPI &amp; COD</span></div>
+            <div class="flex-center" style="gap:6px;"><i class="fa-solid fa-bolt" style="color:#d97706;"></i><span>No-Limit UPI &amp; COD</span></div>
         </div>
 
         <!-- Order Summary Card -->
@@ -749,8 +829,8 @@
                         </div>
                         <div>
                             <div class="flex-center" style="gap:6px;">
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI QR &amp; Copy Pay</span>
-                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">AUTO VERIFY</span>
+                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Direct UPI &amp; Clean QR</span>
+                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">NO LIMIT</span>
                             </div>
                             <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
                         </div>
@@ -828,7 +908,7 @@
         <div class="money-safe-strip">
             <i class="fa-solid fa-shield-check" style="color:#d97706;font-size:20px;flex-shrink:0;"></i>
             <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
-                Paying <b>CartPrime</b> via UPI QR/Copy. Your order will automatically confirm as soon as payment is received.
+                Paying <b>CartPrime</b> directly via UPI ID or clean QR (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.
             </p>
         </div>
 
@@ -838,7 +918,7 @@
                 <div style="width:32px;height:32px;border-radius:12px;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;display:flex;align-items:center;justify-content:center;">
                     <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <span id="confirmBtnLabel">Show QR &amp; Pay CartPrime</span>
+                <span id="confirmBtnLabel">Pay CartPrime via UPI</span>
             </div>
             <div class="flex-center" style="gap:8px;">
                 <span style="font-size:12px;font-weight:800;color:#fbbf24;background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:12px;" id="btnPricePreview">₹0</span>
@@ -888,6 +968,8 @@
         let selectedPaymentMethod = 'UPI';
         let selectedUpiApp = 'Any UPI App';
         let currentExactAmountStr = '0.00';
+        let currentExactAmountNum = 0;
+        let currentTempOrderId = null;
 
         let activePaymentListenerRef = null;
         let verifyCountdownInterval = null;
@@ -928,49 +1010,59 @@
             backLinkEl.href = getProductRedirectUrl();
         }
 
-        function copyTextToClipboard(text, label) {
+        function copyTextToClipboard(text, label, btnId) {
             if (!text) return;
+            const markCopied = () => {
+                if (btnId) {
+                    const btn = document.getElementById(btnId);
+                    if (btn) {
+                        const prevHtml = btn.innerHTML;
+                        btn.innerHTML = `<i class="fa-solid fa-check" style="color:#16a34a;"></i> <span>Copied!</span>`;
+                        setTimeout(() => { btn.innerHTML = prevHtml; }, 1400);
+                    }
+                }
+                Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+            };
+
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
-                }).catch(() => fallbackCopy(text, label));
+                navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, label, markCopied));
             } else {
-                fallbackCopy(text, label);
+                fallbackCopy(text, label, markCopied);
             }
         }
 
-        function fallbackCopy(text, label) {
+        function fallbackCopy(text, label, onSuccess) {
             const ta = document.createElement('textarea');
             ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
+            if (onSuccess) onSuccess();
+            else Swal.fire({ toast: true, position: 'top', icon: 'success', title: `${label} copied`, showConfirmButton: false, timer: 1400 });
         }
 
-        window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID');
-        window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount');
+        window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID', 'copyUpiBtn');
+        window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount', 'copyAmtBtn');
 
-        function renderDynamicQr(exactAmount, orderId) {
+        function renderDynamicQr(exactAmount, orderId, includeAmount = false) {
             const container = document.getElementById('dynamicQrContainer');
             if (!container) return;
             container.innerHTML = '';
 
-            const params = new URLSearchParams({
-                pa: UPI_ID,
-                pn: UPI_PAYEE_NAME,
-                am: Number(exactAmount).toFixed(2),
-                cu: 'INR',
-                tn: `${UPI_PAYEE_NAME} ${orderId}`
-            });
-            const qrPayload = `upi://pay?${params.toString()}`;
+            // Default QR omits &am= & &tn= so UPI apps do NOT enforce the P2P QR/Intent payment limit
+            let qrPayload = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
+            if (includeAmount && Number(exactAmount) <= 2000) {
+                qrPayload += `&am=${Number(exactAmount).toFixed(2)}&tn=${encodeURIComponent(`${UPI_PAYEE_NAME} ${orderId}`)}`;
+            }
 
             if (typeof window.QRCode === 'function') {
                 new window.QRCode(container, {
                     text: qrPayload,
-                    width: 156,
-                    height: 156,
+                    width: 140,
+                    height: 140,
                     colorDark: '#0f172a',
                     colorLight: '#ffffff',
                     correctLevel: window.QRCode.CorrectLevel.M
@@ -978,10 +1070,39 @@
             } else {
                 const img = document.createElement('img');
                 img.alt = 'UPI QR Code';
+                img.crossOrigin = 'anonymous';
                 img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrPayload)}`;
                 container.appendChild(img);
             }
         }
+
+        window.toggleQrAmountMode = () => {
+            const toggle = document.getElementById('qrIncludeAmountToggle');
+            const includeAmt = !!(toggle && toggle.checked);
+            renderDynamicQr(currentExactAmountNum, currentTempOrderId, includeAmt);
+        };
+
+        window.downloadQrImage = () => {
+            const container = document.getElementById('dynamicQrContainer');
+            if (!container) return;
+            const canvas = container.querySelector('canvas');
+            const img = container.querySelector('img');
+            let dataUrl = '';
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (!dataUrl) return;
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `CartPrime-UPI-QR.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
 
         const playSuccessSound = () => {
             try {
@@ -1015,8 +1136,8 @@
                 upiCheck.className = 'radio-circle radio-active-amber';
                 codCheck.className = 'radio-circle radio-inactive';
                 upiPanel.classList.remove('hidden');
-                btnLabel.textContent = 'Show QR & Pay CartPrime';
-                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> via UPI QR/Copy. Your order will automatically confirm as soon as payment is received.`;
+                btnLabel.textContent = 'Pay CartPrime via UPI';
+                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly via UPI ID or clean QR (avoids ₹2,000 gallery/intent limits). Your order auto-confirms as soon as payment arrives.`;
             } else {
                 codCard.classList.add('selected');
                 upiCard.classList.remove('selected');
@@ -1035,7 +1156,7 @@
             document.querySelectorAll('#upiAppsGrid .upi-app-chip').forEach(btn => {
                 btn.classList.toggle('selected', btn.getAttribute('data-app') === appName);
             });
-            document.getElementById('confirmBtnLabel').textContent = 'Show QR & Pay CartPrime';
+            document.getElementById('confirmBtnLabel').textContent = 'Pay CartPrime via UPI';
         };
 
         const parsePrice = (priceStr) => {
@@ -1368,39 +1489,71 @@
 
         function startAutomatedUpiVerification(fields, upiApp) {
             const baseAmount = finalOrderPriceNum > 0 ? finalOrderPriceNum : 1;
+
+            if (baseAmount >= 100000) {
+                Swal.fire({
+                    title: 'UPI Bank Limit (₹1,00,000)',
+                    text: 'Single UPI transactions above ₹1,00,000 are blocked by banks. Please select Cash on Delivery (COD) for this order.',
+                    icon: 'warning'
+                });
+                return;
+            }
+
             const tempOrderId = Date.now();
             const uniquePaise = (Math.floor(Math.random() * 89) + 11) / 100;
             const exactAmountToPay = Number((baseAmount + uniquePaise).toFixed(2));
             const exactAmountStr = exactAmountToPay.toFixed(2);
             currentExactAmountStr = exactAmountStr;
+            currentExactAmountNum = exactAmountToPay;
+            currentTempOrderId = tempOrderId;
             const paymentStartedAt = Math.floor(Date.now() / 1000) - 5;
 
             document.getElementById('exactPayAmountText').textContent = `₹${exactAmountStr}`;
             document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
+            document.getElementById('stepExactAmountHint').textContent = `₹${exactAmountStr}`;
             document.getElementById('copyAmtBtnLabel').textContent = exactAmountStr;
             document.getElementById('displayUpiIdText').textContent = UPI_ID;
             document.getElementById('activeUpiAppName').textContent = upiApp;
-            document.getElementById('verifyTimerText').textContent = '03:00';
-            renderDynamicQr(exactAmountToPay, tempOrderId);
+            document.getElementById('stepUpiAppName').textContent = upiApp;
+            document.getElementById('verifyTimerText').textContent = '05:00';
+
+            const limitBox = document.getElementById('upiLimitNoticeBox');
+            const limitText = document.getElementById('upiLimitNoticeText');
+            const toggleWrap = document.getElementById('qrAutoAmountToggleWrap');
+            const toggleInput = document.getElementById('qrIncludeAmountToggle');
+            if (toggleInput) toggleInput.checked = false;
+
+            if (exactAmountToPay > 2000) {
+                limitBox.classList.add('warn');
+                limitText.textContent = `Amount is above ₹2,000: Do NOT scan QR from phone Gallery (UPI apps block gallery QR > ₹2,000). Use Step 1 (Copy UPI ID & Amount) or scan QR with another phone camera.`;
+                if (toggleWrap) toggleWrap.classList.add('hidden');
+            } else {
+                limitBox.classList.remove('warn');
+                limitText.textContent = `QR has no locked amount so GPay/PhonePe won't show a limit error. Copy UPI ID & exact paise (₹${exactAmountStr}) to auto-verify.`;
+                if (toggleWrap) toggleWrap.classList.remove('hidden');
+            }
+
+            // Render clean QR without &am= by default to avoid P2P QR payment limit errors
+            renderDynamicQr(exactAmountToPay, tempOrderId, false);
             document.getElementById('upiVerifyOverlay').classList.remove('hidden');
 
-            // No window.location.href = upi://pay redirect so intent limit does not trigger
             if (db) {
                 activePaymentListenerRef = ref(db, 'upi_payments/latest');
                 onValue(activePaymentListenerRef, (snapshot) => {
                     if (!snapshot.exists()) return;
                     const data = snapshot.val();
                     const notifText = (data.text || '').toString();
+                    const normalizedNotifText = notifText.replace(/,/g, '');
                     const notifTime = parseInt(data.time) || 0;
 
-                    if (notifTime >= paymentStartedAt && notifText.includes(exactAmountStr)) {
+                    if (notifTime >= paymentStartedAt && normalizedNotifText.includes(exactAmountStr)) {
                         cancelUpiVerification();
                         saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
                     }
                 });
             }
 
-            let secondsLeft = 180;
+            let secondsLeft = 300;
             verifyCountdownInterval = setInterval(() => {
                 secondsLeft--;
                 const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
