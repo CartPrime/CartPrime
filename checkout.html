@@ -14,9 +14,6 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- QRCode Generator -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
     <style>
         :root {
             --primary: #0b0b0f;
@@ -78,18 +75,6 @@
             max-height: 92vh;
             overflow-y: auto;
         }
-        .cp-spinner-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #f59e0b;
-            display: inline-block;
-            animation: cpPulse 1.1s infinite ease-in-out;
-        }
-        @keyframes cpPulse {
-            0%, 100% { transform: scale(0.8); opacity: 0.5; }
-            50% { transform: scale(1.2); opacity: 1; }
-        }
         .cp-spinner-wrap {
             width: 56px;
             height: 56px;
@@ -108,170 +93,6 @@
             animation: cpSpin 0.9s linear infinite;
         }
         @keyframes cpSpin { to { transform: rotate(360deg); } }
-
-        .cp-badge-amber {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            background: #fef3c7;
-            color: #92400e;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-        .cp-badge-green {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            background: #dcfce7;
-            color: #166534;
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid #bbf7d0;
-        }
-        .cp-open-app-btn {
-            width: 100%;
-            margin: 10px 0 8px;
-            background: linear-gradient(135deg, #0b0b0f 0%, #1e293b 100%);
-            color: #ffffff;
-            border: 1.5px solid #f59e0b;
-            border-radius: 14px;
-            padding: 13px 16px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
-        }
-        .cp-open-app-btn:hover {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #0b0b0f;
-        }
-        .cp-step-box {
-            background: #fffbeb;
-            border: 1.5px solid #fde68a;
-            border-radius: 16px;
-            padding: 12px;
-            margin: 8px 0;
-            text-align: left;
-        }
-        .cp-qr-toggle-btn {
-            width: 100%;
-            margin: 8px 0 4px;
-            background: #f8fafc;
-            border: 1.5px dashed #cbd5e1;
-            color: #334155;
-            font-weight: 800;
-            font-size: 11px;
-            padding: 9px 12px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-        }
-        .cp-qr-toggle-btn:hover {
-            border-color: #f59e0b;
-            background: #fffbeb;
-            color: #92400e;
-        }
-        .cp-qr-box {
-            width: 164px;
-            height: 164px;
-            margin: 8px auto;
-            padding: 8px;
-            background: #ffffff;
-            border: 2px solid #fde68a;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
-        }
-        .cp-qr-box img, .cp-qr-box canvas {
-            width: 100% !important;
-            height: 100% !important;
-            border-radius: 8px;
-        }
-        .cp-copy-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin: 8px 0 2px;
-        }
-        .cp-copy-btn {
-            background: #ffffff;
-            border: 1.5px solid #f59e0b;
-            color: #0f172a;
-            font-weight: 800;
-            padding: 10px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);
-        }
-        .cp-copy-btn:hover { background: #fef3c7; }
-        .cp-secondary-btn {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            color: #334155;
-            font-weight: 700;
-            padding: 6px 10px;
-            border-radius: 10px;
-            font-size: 11px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-        .cp-info-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 10px 12px;
-            margin: 10px 0;
-            text-align: left;
-            font-size: 11px;
-        }
-        .cp-info-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 3px 0;
-            gap: 8px;
-        }
-        .cp-cancel-btn {
-            width: 100%;
-            margin-top: 6px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 12px;
-            padding: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            color: #dc2626;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
 
         .check-icon {
             width: 78px;
@@ -441,33 +262,15 @@
             margin-bottom: 10px;
         }
         .addr-card:last-child, .pay-option-card:last-child { margin-bottom: 0; }
-        .addr-card.selected, .pay-option-card.selected {
+        .addr-card.selected {
             border-color: #f59e0b;
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, #ffffff 85%);
             box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.2), 0 0 0 1px #f59e0b;
         }
-        .upi-app-chip {
-            border: 1.5px solid #e2e8f0;
-            background: #f8fafc;
-            border-radius: 14px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-        .upi-app-chip.selected {
-            border-color: #f59e0b;
-            background: #fef3c7;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
-        }
-        .upi-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-        @media (min-width: 640px) {
-            .upi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .pay-option-card.selected-cod {
+            border-color: #16a34a;
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.08) 0%, #ffffff 85%);
+            box-shadow: 0 8px 24px -4px rgba(22, 163, 74, 0.16), 0 0 0 1px #16a34a;
         }
         .form-grid-2 {
             display: grid;
@@ -544,8 +347,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1.5px solid #fde3a7;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 1.5px solid #bbf7d0;
             border-radius: 16px;
             padding: 12px 16px;
         }
@@ -606,97 +409,6 @@
         </div>
     </div>
 
-    <!-- Live Payment Verification Modal (Zero-Limit App Launch + Auto-Copied Amount + Optional QR) -->
-    <div id="upiVerifyOverlay" class="cp-overlay hidden">
-        <div class="cp-modal-box">
-            <span class="cp-badge-green">
-                <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                No Payment Limit • Auto-Verify
-            </span>
-            <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:8px 0 2px;">
-                Pay Exact <span id="exactPayAmountText" style="color:#d97706;">₹0.00</span>
-            </h3>
-            <p style="font-size:11px;color:#475569;font-weight:600;margin:0;line-height:1.45;">
-                Opening <b id="activeUpiAppName">UPI App</b> with no limit lock. Exact amount <b id="subExactAmountHint">₹0.00</b> is auto-copied — just paste &amp; pay!
-            </p>
-
-            <!-- Primary Action: Launch Selected Payment App WITHOUT Amount Lock (Zero Limit Error) -->
-            <button type="button" id="openUpiAppBtn" onclick="openSelectedUpiApp(false)" class="cp-open-app-btn">
-                <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                <span id="openUpiAppBtnLabel">Open UPI App &amp; Paste Amount</span>
-            </button>
-
-            <!-- Copy Fallback Box -->
-            <div class="cp-step-box">
-                <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
-                    <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    QUICK COPY (PASTE EXACT PAISE IN APP)
-                </div>
-                <div style="font-size:11px;color:#475569;font-weight:600;line-height:1.4;">
-                    Paste exact paise <b id="stepExactAmountHint" style="color:#0f172a;">₹0.00</b> inside <b id="stepUpiAppName">your UPI app</b> (or copy UPI ID &amp; pay manually).
-                </div>
-
-                <div class="cp-copy-grid">
-                    <button type="button" id="copyUpiBtn" onclick="copyUpiIdValue()" class="cp-copy-btn">
-                        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span>Copy UPI ID</span>
-                    </button>
-                    <button type="button" id="copyAmtBtn" onclick="copyExactAmountValue()" class="cp-copy-btn">
-                        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span>Copy ₹<span id="copyAmtBtnLabel">0.00</span></span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Optional QR Toggle Button (Hidden unless user wants QR) -->
-            <button type="button" id="toggleQrBtn" onclick="toggleOptionalQr()" class="cp-qr-toggle-btn">
-                <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h3"/></svg>
-                <span id="toggleQrBtnText">Show QR Code (Optional)</span>
-            </button>
-
-            <div id="qrSectionWrap" class="hidden" style="margin:8px 0;padding:10px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                    <span style="font-size:11px;font-weight:800;color:#334155;">Scan QR (Camera):</span>
-                    <button type="button" onclick="downloadQrImage()" class="cp-secondary-btn">
-                        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Save QR
-                    </button>
-                </div>
-                <div id="dynamicQrContainer" class="cp-qr-box"></div>
-                <label id="qrAutoAmountToggleWrap" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:700;color:#64748b;margin-top:4px;cursor:pointer;">
-                    <input type="checkbox" id="qrIncludeAmountToggle" onchange="toggleQrAmountMode()">
-                    <span>Auto-fill amount in QR (only for camera scan ≤ ₹2,000)</span>
-                </label>
-            </div>
-
-            <div class="cp-info-box">
-                <div class="cp-info-row">
-                    <span style="color:#64748b;">UPI ID:</span>
-                    <span style="font-weight:800;color:#0f172a;" id="displayUpiIdText">9778722796@nyes</span>
-                </div>
-                <div class="cp-info-row">
-                    <span style="color:#64748b;">Merchant Name:</span>
-                    <span style="font-weight:800;color:#0f172a;">CartPrime</span>
-                </div>
-                <div class="cp-info-row">
-                    <span style="color:#64748b;">Exact Amount to Pay:</span>
-                    <span style="font-weight:800;color:#15803d;" id="exactPayAmountBadge">₹0.00</span>
-                </div>
-                <div class="cp-info-row">
-                    <span style="color:#64748b;">Auto-Verify Timer:</span>
-                    <span style="font-weight:800;color:#d97706;display:inline-flex;align-items:center;gap:5px;">
-                        <span class="cp-spinner-dot"></span> <span id="verifyTimerText">05:00</span>
-                    </span>
-                </div>
-            </div>
-
-            <button type="button" onclick="cancelUpiVerification()" class="cp-cancel-btn">
-                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                Cancel Payment
-            </button>
-        </div>
-    </div>
-
     <!-- Success Animation Overlay -->
     <div id="successAnimationOverlay" class="cp-overlay hidden">
         <div class="cp-modal-box">
@@ -706,14 +418,14 @@
                     <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 </div>
                 <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 4px;" id="processTitle">Confirming Your Order...</h3>
-                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0;" id="processSubText">Securing your order details</p>
+                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0;" id="processSubText">Securing your Cash on Delivery order</p>
             </div>
             <div id="successState" class="hidden" style="padding:8px 0;">
                 <div class="check-icon">
                     <svg class="svg-ico" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <h3 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 6px;">Order Placed Successfully!</h3>
-                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0 0 14px;">Payment verified. Thank you for shopping with CartPrime.</p>
+                <p style="font-size:12px;color:#64748b;font-weight:500;margin:0 0 14px;">Cash on Delivery order confirmed. Thank you for shopping with CartPrime.</p>
                 <p style="font-size:11px;color:#94a3b8;font-weight:600;margin:0;">Redirecting to your orders...</p>
             </div>
         </div>
@@ -735,7 +447,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:8px;border:1px solid #a7f3d0;">
                 <svg class="svg-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <span>SSL</span>
+                <span>COD</span>
             </div>
         </div>
     </header>
@@ -755,8 +467,8 @@
             </div>
             <div style="width:1px;height:16px;background:#e2e8f0;"></div>
             <div class="flex-center" style="gap:5px;">
-                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>No-Limit UPI &amp; COD</span>
+                <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>Cash on Delivery</span>
             </div>
         </div>
 
@@ -872,91 +584,17 @@
             </div>
         </div>
 
-        <!-- Payment Method (Auto-Verified UPI + COD) -->
+        <!-- Payment Method (COD Only - Temporary) -->
         <div class="prime-card">
             <div class="section-label">
                 <span class="flex-center" style="gap:6px;">
-                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.3"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                     Payment Mode
                 </span>
+                <span style="font-size:10px;font-weight:700;color:#15803d;background:#f0fdf4;padding:2px 8px;border-radius:999px;border:1px solid #bbf7d0;">COD Available</span>
             </div>
 
-            <!-- Option 1: Auto-Verified UPI Payment -->
-            <div id="upiOptionCard" onclick="selectPaymentMethod('UPI')" class="pay-option-card selected">
-                <div class="flex-between">
-                    <div class="flex-center">
-                        <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#fef3c7;border:1px solid #fde68a;color:#b45309;">
-                            <svg class="svg-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
-                        </div>
-                        <div>
-                            <div class="flex-center" style="gap:6px;">
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">UPI App Pay</span>
-                                <span class="cp-badge-amber" style="padding:2px 6px;font-size:9px;">NO LIMIT</span>
-                            </div>
-                            <p style="font-size:11px;font-weight:600;color:#475569;margin:2px 0 0;">Paying <b style="color:#0f172a;">CartPrime</b> • Auto-places order once paid</p>
-                        </div>
-                    </div>
-                    <div id="upiRadioCheck" class="radio-circle radio-active-amber">
-                        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                    </div>
-                </div>
-
-                <div id="upiDetailsPanel" onclick="event.stopPropagation()" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,191,36,0.45);">
-                    <div class="flex-between" style="background:rgba(255,255,255,0.92);border:1px solid rgba(251,191,36,0.55);border-radius:12px;padding:8px 12px;font-size:11px;margin-bottom:10px;">
-                        <div class="flex-center" style="gap:6px;">
-                            <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>
-                            <span style="color:#475569;font-weight:600;">Paying Name:</span>
-                            <span style="font-weight:800;color:#0f172a;">CartPrime</span>
-                        </div>
-                        <span style="font-size:10px;font-weight:700;color:#15803d;background:#f0fdf4;padding:2px 8px;border-radius:6px;border:1px solid #bbf7d0;">No UTR Needed</span>
-                    </div>
-
-                    <div>
-                        <p style="font-size:11px;font-weight:800;color:#334155;margin:0 0 8px;">Select UPI App:</p>
-                        <div class="upi-grid" id="upiAppsGrid">
-                            <button type="button" data-app="Any UPI App" onclick="selectUpiApp('Any UPI App')" class="upi-app-chip selected">
-                                <span class="app-logo-badge" style="background:#fef3c7;color:#b45309;">
-                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Any UPI App</span>
-                            </button>
-                            <button type="button" data-app="Google Pay" onclick="selectUpiApp('Google Pay')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dbeafe;color:#1d4ed8;">
-                                    <svg class="svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Google Pay</span>
-                            </button>
-                            <button type="button" data-app="PhonePe" onclick="selectUpiApp('PhonePe')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#f3e8ff;color:#6b21a8;">
-                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">PhonePe</span>
-                            </button>
-                            <button type="button" data-app="Paytm" onclick="selectUpiApp('Paytm')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e0f2fe;color:#0369a1;">
-                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Paytm</span>
-                            </button>
-                            <button type="button" data-app="BHIM UPI" onclick="selectUpiApp('BHIM UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#dcfce7;color:#15803d;">
-                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">BHIM UPI</span>
-                            </button>
-                            <button type="button" data-app="Other UPI" onclick="selectUpiApp('Other UPI')" class="upi-app-chip">
-                                <span class="app-logo-badge" style="background:#e2e8f0;color:#334155;">
-                                    <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                                </span>
-                                <span style="font-size:12px;font-weight:800;color:#0f172a;">Other UPI</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Option 2: Cash on Delivery (COD) -->
-            <div id="codOptionCard" onclick="selectPaymentMethod('COD')" class="pay-option-card">
+            <div id="codOptionCard" class="pay-option-card selected-cod">
                 <div class="flex-between">
                     <div class="flex-center">
                         <div class="app-logo-badge" style="width:44px;height:44px;border-radius:16px;background:#dcfce7;border:1px solid #bbf7d0;color:#15803d;">
@@ -965,12 +603,12 @@
                         <div>
                             <div class="flex-center" style="gap:6px;">
                                 <span style="font-size:12px;font-weight:800;color:#052e16;">Cash on Delivery (COD)</span>
-                                <span style="font-size:9px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 6px;border-radius:6px;">VERIFIED</span>
+                                <span style="font-size:9px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 6px;border-radius:6px;">ACTIVE</span>
                             </div>
-                            <p style="font-size:11px;font-weight:600;color:#15803d;margin:2px 0 0;">Pay in cash or UPI when order reaches your door</p>
+                            <p style="font-size:11px;font-weight:600;color:#15803d;margin:2px 0 0;">Pay in cash when your order reaches your doorstep</p>
                         </div>
                     </div>
-                    <div id="codRadioCheck" class="radio-circle radio-inactive">
+                    <div id="codRadioCheck" class="radio-circle radio-active-green">
                         <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                 </div>
@@ -979,9 +617,9 @@
 
         <!-- Safe Checkout Assurance Box -->
         <div class="money-safe-strip">
-            <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            <p style="font-size:12px;font-weight:600;color:#78350f;line-height:1.5;margin:0;" id="assuranceText">
-                Paying <b>CartPrime</b> directly in your UPI app (zero limit error). Exact amount is auto-copied to paste &amp; pay.
+            <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <p style="font-size:12px;font-weight:600;color:#14532d;line-height:1.5;margin:0;" id="assuranceText">
+                Zero Advance Payment! <b>Your money stays safely in your pocket.</b> Inspect your parcel at delivery, pay only when 100% satisfied.
             </p>
         </div>
 
@@ -991,7 +629,7 @@
                 <div style="width:32px;height:32px;border-radius:12px;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;display:flex;align-items:center;justify-content:center;">
                     <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 </div>
-                <span id="confirmBtnLabel">Pay via Any UPI App</span>
+                <span id="confirmBtnLabel">Confirm Order (COD)</span>
             </div>
             <div class="flex-center" style="gap:8px;">
                 <span style="font-size:12px;font-weight:800;color:#fbbf24;background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:12px;" id="btnPricePreview">₹0</span>
@@ -1004,11 +642,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getDatabase, ref, set, get, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-
-        const UPI_ID = "9778722796@nyes";
-        const UPI_PAYEE_NAME = "CartPrime";
-        const MERCHANT_CODE = "";
+        import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDVDcAN5I6Duwb0f5nAIh1sThdK6ELGDGc",
@@ -1039,23 +673,9 @@
 
         let currentUserId = null;
         let finalOrderPriceNum = 0;
-        let selectedPaymentMethod = 'UPI';
-        let selectedUpiApp = 'Any UPI App';
-        let currentExactAmountStr = '0.00';
-        let currentExactAmountNum = 0;
-        let currentTempOrderId = null;
-        let isQrVisible = false;
-
-        let activePaymentListenerRef = null;
-        let verifyCountdownInterval = null;
+        const selectedPaymentMethod = 'COD';
 
         const CHECK_SVG = `<svg class="svg-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
-
-        function safeToast(icon, title, timer = 1600) {
-            if (typeof window.Swal !== 'undefined') {
-                window.Swal.fire({ toast: true, position: 'top', icon, title, showConfirmButton: false, timer });
-            }
-        }
 
         const showAlert = (title, text, icon) => {
             if (typeof window.Swal !== 'undefined') {
@@ -1101,162 +721,6 @@
             backLinkEl.href = getProductRedirectUrl();
         }
 
-        function copyTextToClipboard(text, label, btnId, silentToast = false) {
-            if (!text) return;
-            const markCopied = () => {
-                if (btnId) {
-                    const btn = document.getElementById(btnId);
-                    if (btn) {
-                        const prevHtml = btn.innerHTML;
-                        btn.innerHTML = `<svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg> <span>Copied!</span>`;
-                        setTimeout(() => { btn.innerHTML = prevHtml; }, 1400);
-                    }
-                }
-                if (!silentToast) safeToast('success', `${label} copied`);
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, label, markCopied, silentToast));
-            } else {
-                fallbackCopy(text, label, markCopied, silentToast);
-            }
-        }
-
-        function fallbackCopy(text, label, onSuccess, silentToast = false) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-            if (onSuccess) onSuccess();
-            else if (!silentToast) safeToast('success', `${label} copied`);
-        }
-
-        window.copyUpiIdValue = () => copyTextToClipboard(UPI_ID, 'UPI ID', 'copyUpiBtn');
-        window.copyExactAmountValue = () => copyTextToClipboard(currentExactAmountStr, 'Exact Amount', 'copyAmtBtn');
-
-        function buildUpiQuery(withAmount = false) {
-            let query = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
-            if (withAmount && currentExactAmountStr && currentExactAmountStr !== '0.00') {
-                const tr = `CP${currentTempOrderId || Date.now()}`;
-                query += `&am=${currentExactAmountStr}&tr=${encodeURIComponent(tr)}&tn=${encodeURIComponent(UPI_PAYEE_NAME)}`;
-                if (MERCHANT_CODE) {
-                    query += `&mc=${encodeURIComponent(MERCHANT_CODE)}&mode=02`;
-                }
-            }
-            return query;
-        }
-
-        function getUpiLaunchUrls(appName, withAmount = false) {
-            const query = buildUpiQuery(withAmount);
-            const genericUrl = `upi://pay?${query}`;
-            if (appName === 'Google Pay') return { primary: `tez://upi/pay?${query}`, fallback: genericUrl };
-            if (appName === 'PhonePe') return { primary: `phonepe://pay?${query}`, fallback: genericUrl };
-            if (appName === 'Paytm') return { primary: `paytmmp://pay?${query}`, fallback: genericUrl };
-            return { primary: genericUrl, fallback: genericUrl };
-        }
-
-        window.openSelectedUpiApp = (withAmount = false) => {
-            if (currentExactAmountStr && currentExactAmountStr !== '0.00') {
-                copyTextToClipboard(currentExactAmountStr, `Amount ₹${currentExactAmountStr}`, 'copyAmtBtn', true);
-            }
-            const { primary, fallback } = getUpiLaunchUrls(selectedUpiApp, withAmount);
-
-            safeToast(
-                'info',
-                withAmount
-                    ? `Opening ${selectedUpiApp} with ₹${currentExactAmountStr}...`
-                    : `Copied ₹${currentExactAmountStr}! Opening ${selectedUpiApp}...`,
-                2200
-            );
-
-            const link = document.createElement('a');
-            link.href = primary;
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            if (primary !== fallback) {
-                setTimeout(() => {
-                    if (!document.hidden) {
-                        window.location.href = fallback;
-                    }
-                }, 1100);
-            }
-        };
-
-        function renderDynamicQr(exactAmount, orderId, includeAmount = false) {
-            const container = document.getElementById('dynamicQrContainer');
-            if (!container) return;
-            container.innerHTML = '';
-
-            let qrPayload = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
-            if (includeAmount && Number(exactAmount) <= 2000) {
-                qrPayload += `&am=${Number(exactAmount).toFixed(2)}&tr=${encodeURIComponent('CP' + orderId)}&tn=${encodeURIComponent(UPI_PAYEE_NAME)}`;
-            }
-
-            if (typeof window.QRCode === 'function') {
-                new window.QRCode(container, {
-                    text: qrPayload,
-                    width: 148,
-                    height: 148,
-                    colorDark: '#0f172a',
-                    colorLight: '#ffffff',
-                    correctLevel: window.QRCode.CorrectLevel.M
-                });
-            } else {
-                const img = document.createElement('img');
-                img.alt = 'UPI QR Code';
-                img.crossOrigin = 'anonymous';
-                img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrPayload)}`;
-                container.appendChild(img);
-            }
-        }
-
-        window.toggleOptionalQr = () => {
-            isQrVisible = !isQrVisible;
-            const qrWrap = document.getElementById('qrSectionWrap');
-            const toggleText = document.getElementById('toggleQrBtnText');
-            if (isQrVisible) {
-                qrWrap.classList.remove('hidden');
-                toggleText.textContent = 'Hide QR Code';
-                const toggleInput = document.getElementById('qrIncludeAmountToggle');
-                renderDynamicQr(currentExactAmountNum, currentTempOrderId, !!(toggleInput && toggleInput.checked));
-            } else {
-                qrWrap.classList.add('hidden');
-                toggleText.textContent = 'Show QR Code (Optional)';
-            }
-        };
-
-        window.toggleQrAmountMode = () => {
-            const toggle = document.getElementById('qrIncludeAmountToggle');
-            const includeAmt = !!(toggle && toggle.checked);
-            renderDynamicQr(currentExactAmountNum, currentTempOrderId, includeAmt);
-        };
-
-        window.downloadQrImage = () => {
-            const container = document.getElementById('dynamicQrContainer');
-            if (!container) return;
-            const canvas = container.querySelector('canvas');
-            const img = container.querySelector('img');
-            let dataUrl = '';
-
-            if (canvas) dataUrl = canvas.toDataURL('image/png');
-            else if (img && img.src) dataUrl = img.src;
-            if (!dataUrl) return;
-
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = `CartPrime-UPI-QR.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        };
-
         const playSuccessSound = () => {
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1271,45 +735,6 @@
                     osc.stop(audioCtx.currentTime + i * 0.15 + 0.3);
                 });
             } catch (e) {}
-        };
-
-        window.selectPaymentMethod = (method) => {
-            selectedPaymentMethod = method;
-            const upiCard = document.getElementById('upiOptionCard');
-            const codCard = document.getElementById('codOptionCard');
-            const upiCheck = document.getElementById('upiRadioCheck');
-            const codCheck = document.getElementById('codRadioCheck');
-            const upiPanel = document.getElementById('upiDetailsPanel');
-            const btnLabel = document.getElementById('confirmBtnLabel');
-            const assuranceText = document.getElementById('assuranceText');
-
-            if (method === 'UPI') {
-                upiCard.classList.add('selected');
-                codCard.classList.remove('selected');
-                upiCheck.className = 'radio-circle radio-active-amber';
-                codCheck.className = 'radio-circle radio-inactive';
-                upiPanel.classList.remove('hidden');
-                btnLabel.textContent = `Pay via ${selectedUpiApp}`;
-                assuranceText.innerHTML = `Paying <b>${UPI_PAYEE_NAME}</b> directly in your UPI app (zero limit error). Exact amount is auto-copied to paste &amp; pay.`;
-            } else {
-                codCard.classList.add('selected');
-                upiCard.classList.remove('selected');
-                codCheck.className = 'radio-circle radio-active-green';
-                upiCheck.className = 'radio-circle radio-inactive';
-                upiPanel.classList.add('hidden');
-                btnLabel.textContent = 'Confirm Order (COD)';
-                assuranceText.innerHTML = `Zero Advance Payment! <b>Your money stays safely in your pocket.</b> Inspect your parcel at delivery, pay only when 100% satisfied.`;
-            }
-        };
-
-        window.selectUpiApp = (appName) => {
-            selectedUpiApp = appName;
-            selectedPaymentMethod = 'UPI';
-            selectPaymentMethod('UPI');
-            document.querySelectorAll('#upiAppsGrid .upi-app-chip').forEach(btn => {
-                btn.classList.toggle('selected', btn.getAttribute('data-app') === appName);
-            });
-            document.getElementById('confirmBtnLabel').textContent = `Pay via ${appName}`;
         };
 
         const parsePrice = (priceStr) => {
@@ -1638,19 +1063,7 @@
 
         renderOrderPreview();
 
-        window.cancelUpiVerification = () => {
-            if (db && activePaymentListenerRef) {
-                off(activePaymentListenerRef);
-                activePaymentListenerRef = null;
-            }
-            if (verifyCountdownInterval) {
-                clearInterval(verifyCountdownInterval);
-                verifyCountdownInterval = null;
-            }
-            document.getElementById('upiVerifyOverlay').classList.add('hidden');
-        };
-
-        async function saveFinalOrder(fields, paymentMethod, upiApp, paidExactAmount) {
+        async function saveFinalOrder(fields) {
             document.getElementById('processingState').classList.remove('hidden');
             document.getElementById('successState').classList.add('hidden');
             document.getElementById('successAnimationOverlay').classList.remove('hidden');
@@ -1659,23 +1072,21 @@
             const now = new Date();
             let sellerPhone = orderInfo.addedByPhone || orderInfo.sellerPhone || null;
 
-            const isUpi = paymentMethod === 'UPI';
-
             let finalOrder = {
                 customerName: fields.name,
                 customerPhone: fields.phone,
                 phone: fields.phone,
                 address: `${fields.house}, ${fields.area ? fields.area + ', ' : ''}${fields.city}, ${fields.state}, India - ${fields.pin}`,
                 addressDetails: fields,
-                transactionId: isUpi ? `AUTO_UPI_${orderId}` : 'COD',
+                transactionId: 'COD',
                 date: now.toISOString().split('T')[0],
                 createdAt: now.toISOString(),
                 status: "Order Confirmed",
-                paymentStatus: isUpi ? "UPI Verified" : "COD",
-                paymentMethod: paymentMethod,
-                payeeName: isUpi ? UPI_PAYEE_NAME : null,
-                upiApp: isUpi ? upiApp : null,
-                paidExactAmount: isUpi ? paidExactAmount : null,
+                paymentStatus: "COD",
+                paymentMethod: selectedPaymentMethod,
+                payeeName: null,
+                upiApp: null,
+                paidExactAmount: null,
                 orderId: orderId,
                 sellerPhone: sellerPhone || "Admin"
             };
@@ -1705,78 +1116,6 @@
             setTimeout(() => { location.href = 'orders.html'; }, 2000);
         }
 
-        function startAutomatedUpiVerification(fields, upiApp) {
-            const baseAmount = finalOrderPriceNum > 0 ? finalOrderPriceNum : 1;
-
-            if (baseAmount >= 100000) {
-                showAlert('UPI Bank Limit (₹1,00,000)', 'Single UPI transactions above ₹1,00,000 are blocked by banks. Please select Cash on Delivery (COD) for this order.', 'warning');
-                return;
-            }
-
-            const tempOrderId = Date.now();
-            const uniquePaise = (Math.floor(Math.random() * 89) + 11) / 100;
-            const exactAmountToPay = Number((baseAmount + uniquePaise).toFixed(2));
-            const exactAmountStr = exactAmountToPay.toFixed(2);
-            currentExactAmountStr = exactAmountStr;
-            currentExactAmountNum = exactAmountToPay;
-            currentTempOrderId = tempOrderId;
-            const paymentStartedAt = Math.floor(Date.now() / 1000) - 5;
-
-            // Keep QR hidden by default unless user clicks "Show QR Code (Optional)"
-            isQrVisible = false;
-            document.getElementById('qrSectionWrap').classList.add('hidden');
-            document.getElementById('toggleQrBtnText').textContent = 'Show QR Code (Optional)';
-
-            document.getElementById('exactPayAmountText').textContent = `₹${exactAmountStr}`;
-            document.getElementById('exactPayAmountBadge').textContent = `₹${exactAmountStr}`;
-            document.getElementById('stepExactAmountHint').textContent = `₹${exactAmountStr}`;
-            document.getElementById('subExactAmountHint').textContent = `₹${exactAmountStr}`;
-            document.getElementById('copyAmtBtnLabel').textContent = exactAmountStr;
-            document.getElementById('displayUpiIdText').textContent = UPI_ID;
-            document.getElementById('activeUpiAppName').textContent = upiApp;
-            document.getElementById('stepUpiAppName').textContent = upiApp;
-            document.getElementById('openUpiAppBtnLabel').textContent = `Open ${upiApp} & Paste ₹${exactAmountStr}`;
-            document.getElementById('verifyTimerText').textContent = '05:00';
-
-            const toggleWrap = document.getElementById('qrAutoAmountToggleWrap');
-            const toggleInput = document.getElementById('qrIncludeAmountToggle');
-            if (toggleInput) toggleInput.checked = false;
-            if (toggleWrap) toggleWrap.classList.toggle('hidden', exactAmountToPay > 2000);
-
-            document.getElementById('upiVerifyOverlay').classList.remove('hidden');
-
-            // Launch selected UPI app WITHOUT amount lock (avoids limit error) & auto-copy exact amount
-            window.openSelectedUpiApp(false);
-
-            if (db) {
-                activePaymentListenerRef = ref(db, 'upi_payments/latest');
-                onValue(activePaymentListenerRef, (snapshot) => {
-                    if (!snapshot.exists()) return;
-                    const data = snapshot.val();
-                    const notifText = (data.text || '').toString();
-                    const normalizedNotifText = notifText.replace(/,/g, '');
-                    const notifTime = parseInt(data.time) || 0;
-
-                    if (notifTime >= paymentStartedAt && normalizedNotifText.includes(exactAmountStr)) {
-                        cancelUpiVerification();
-                        saveFinalOrder(fields, 'UPI', upiApp, exactAmountStr);
-                    }
-                });
-            }
-
-            let secondsLeft = 300;
-            verifyCountdownInterval = setInterval(() => {
-                secondsLeft--;
-                const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-                const secs = String(secondsLeft % 60).padStart(2, '0');
-                document.getElementById('verifyTimerText').textContent = `${mins}:${secs}`;
-                if (secondsLeft <= 0) {
-                    cancelUpiVerification();
-                    showAlert('Payment Not Received', 'Payment verification timed out. Order was not placed.', 'warning');
-                }
-            }, 1000);
-        }
-
         window.placeOrder = () => {
             const formView = document.getElementById('addressFormView');
             if (!formView.classList.contains('hidden')) {
@@ -1797,11 +1136,6 @@
                 pin: selectedAddr.pin.trim()
             };
 
-            if (selectedPaymentMethod === 'UPI') {
-                startAutomatedUpiVerification(fields, selectedUpiApp);
-                return;
-            }
-
             if (typeof window.Swal !== 'undefined') {
                 window.Swal.fire({
                     title: 'Confirm Order?',
@@ -1810,10 +1144,10 @@
                     showCancelButton: true,
                     confirmButtonText: 'Yes, Confirm Order'
                 }).then((res) => {
-                    if (res.isConfirmed) saveFinalOrder(fields, 'COD', null, null);
+                    if (res.isConfirmed) saveFinalOrder(fields);
                 });
             } else if (confirm(`Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`)) {
-                saveFinalOrder(fields, 'COD', null, null);
+                saveFinalOrder(fields);
             }
         };
     </script>
