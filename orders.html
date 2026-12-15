@@ -536,7 +536,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const DEFAULT_FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='24' fill='%23f8fafc'/%3E%3Ccircle cx='100' cy='100' r='58' fill='%23fff7e6' stroke='%23fde3a7' stroke-width='2'/%3E%3Cpath d='M135 76h-12c0-12.7-10.3-23-23-23s-23 10.3-23 23H65c-6.6 0-12 5.4-12 12v64c0 6.6 5.4 12 12 12h70c6.6 0 12-5.4 12-12V88c0-6.6-5.4-12-12-12zm-35-15c7.2 0 13 5.8 13 13H87c0-7.2 5.8-13 13-13zm35 91H65V88h70v64z' fill='%23f59e0b'/%3E%3C/svg%3E";
+    // NOTE: This fallback SVG is percent-encoded with NO quote characters,
+    // so it works safely inside inline onerror="..." attributes.
+    const DEFAULT_FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect width=%27200%27 height=%27200%27 rx=%2724%27 fill=%27%23f8fafc%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2758%27 fill=%27%23fff7e6%27 stroke=%27%23fde3a7%27 stroke-width=%272%27/%3E%3Cpath d=%27M135 76h-12c0-12.7-10.3-23-23-23s-23 10.3-23 23H65c-6.6 0-12 5.4-12 12v64c0 6.6 5.4 12 12 12h70c6.6 0 12-5.4 12-12V88c0-6.6-5.4-12-12-12zm-35-15c7.2 0 13 5.8 13 13H87c0-7.2 5.8-13 13-13zm35 91H65V88h70v64z%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E";
 
     let activeRef = null;
     let cachedOrders = {}; 
@@ -546,25 +548,35 @@
     let productsMapById = {};
     let productsMapByName = {};
 
+    // Extracts the first usable image URL from a product/order/item object.
     function extractImageFromObject(obj) {
-        if (!obj) return null;
+        if (!obj || typeof obj !== 'object') return null;
+
         const candidates = [
-            obj.image, obj.productImage, obj.imageUrl, obj.img, obj.productImg, 
-            obj.photo, obj.thumbnail, obj.picture, obj.itemImage, obj.product_image, obj.image_url
+            obj.image, obj.productImage, obj.productImageUrl, obj.imageUrl, obj.imageURL,
+            obj.image_url, obj.img, obj.imgUrl, obj.productImg, obj.photo, obj.thumbnail,
+            obj.thumbnailUrl, obj.picture, obj.itemImage, obj.product_image, obj.imageLink,
+            obj.photoUrl
         ];
 
         for (const c of candidates) {
             if (typeof c === 'string' && c.trim().length > 5 && !c.includes('placeholder.com')) {
                 return c.trim();
             }
+            if (c && typeof c === 'object') {
+                const nestedUrl = c.url || c.src || c.image || c.imageUrl || c.imageURL;
+                if (typeof nestedUrl === 'string' && nestedUrl.trim().length > 5 && !nestedUrl.includes('placeholder.com')) {
+                    return nestedUrl.trim();
+                }
+            }
         }
 
-        if (Array.isArray(obj.images) && obj.images.length > 0) {
+        if (Array.isArray(obj.images) && obj.images.length > 459) {
             for (const item of obj.images) {
                 if (typeof item === 'string' && item.trim().length > 5 && !item.includes('placeholder.com')) {
                     return item.trim();
                 } else if (item && typeof item === 'object') {
-                    const nestedUrl = item.url || item.src || item.image || item.imageUrl;
+                    const nestedUrl = item.url || item.src || item.image || item.imageUrl || item.imageURL;
                     if (typeof nestedUrl === 'string' && nestedUrl.trim().length > 5) {
                         return nestedUrl.trim();
                     }
@@ -580,40 +592,99 @@
         return null;
     }
 
+    // Normalizes product names so "(Size: Free Size, Qty: 1)" and extra spaces do not break matching.
+    function normalizeProductName(value) {
+        return String(value || '')
+            .toLowerCase()
+            .replace(/\s*\(size\s*:[^)]*\)\s*/gi, ' ')
+            .replace(/\s*[-–,]?\s*size\s*:[^,)]+/gi, ' ')
+            .replace(/\s*[-–,]?\s*qty\s*:[^,)]+/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    // Stores a product image under its ID, product name and product title.
+    // Indexing BOTH name and title is what fixes orders that only store a title/productName.
+    function addProductToCache(id, data) {
+        if (!data || typeof data !== 'object') return;
+        const img = extractImageFromObject(data);
+        if (!img) return;
+
+        if (id) productsMapById[id] = img;
+
+        [data.name, data.title, data.productName, data.itemName].forEach(label => {
+            if (typeof label !== 'string' || !label.trim()) return;
+            const raw = label.toLowerCase().trim();
+            const clean = normalizeProductName(label);
+            productsMapByName[raw] = img;
+            if (clean) productsMapByName[clean] = img;
+        });
+    }
+
+    function findProductImageByName(name) {
+        const raw = String(name || '').toLowerCase().trim();
+        if (!raw) return null;
+        if (productsMapByName[raw]) return productsMapByName[raw];
+
+        const clean = normalizeProductName(name);
+        if (clean && productsMapByName[clean]) return productsMapByName[clean];
+
+        // Last-resort partial match for slightly trimmed/changed product names.
+        if (clean.length >= 5) {
+            for (const [key, value] of Object.entries(productsMapByName)) {
+                if (key.length >= 5 && (clean === key || clean.includes(key) || key.includes(clean))) {
+                    return value;
+                }
+            }
+        }
+        return null;
+    }
+
+    function getOrdersMatchingCurrentSearch() {
+        const searchEl = document.getElementById('orderSearchInput');
+        const query = (searchEl ? searchEl.value : '').toLowerCase().trim();
+        if (!query) return allOrdersList;
+
+        return allOrdersList.filter(o => {
+            const idMatch = String(o.id || '').toLowerCase().includes(query);
+            const titleMatch = String(o.productName || '').toLowerCase().includes(query);
+            const itemsMatch = Array.isArray(o.items) && o.items.some(i => (i.name || i.title || '').toLowerCase().includes(query));
+            return idMatch || titleMatch || itemsMatch;
+        });
+    }
+
+    function refreshOrdersAfterProductCache() {
+        if (allOrdersList.length > 0) {
+            renderOrdersList(getOrdersMatchingCurrentSearch());
+        }
+    }
+
     function initProductImageCache() {
         onValue(ref(db, 'products'), (snapshot) => {
             if (snapshot.exists()) {
                 snapshot.forEach(child => {
-                    const data = child.val() || {};
-                    const id = child.key;
-                    const img = extractImageFromObject(data);
-                    if (img) {
-                        productsMapById[id] = img;
-                        if (data.name) {
-                            productsMapByName[data.name.toLowerCase().trim()] = img;
-                        }
-                    }
+                    addProductToCache(child.key, child.val() || {});
                 });
-                if (allOrdersList.length > 0) renderOrdersList(allOrdersList);
+                refreshOrdersAfterProductCache();
             }
         });
 
         onValue(ref(db, 'seller-products'), (snapshot) => {
             if (snapshot.exists()) {
                 snapshot.forEach(sellerFolder => {
-                    sellerFolder.forEach(prodSnap => {
-                        const data = prodSnap.val() || {};
-                        const id = prodSnap.key;
-                        const img = extractImageFromObject(data);
-                        if (img) {
-                            productsMapById[id] = img;
-                            if (data.name) {
-                                productsMapByName[data.name.toLowerCase().trim()] = img;
-                            }
-                        }
-                    });
+                    const folderVal = sellerFolder.val() || {};
+                    // Support both seller-products/{seller}/{productId} and direct product nodes.
+                    if (folderVal && typeof folderVal === 'object' &&
+                        (folderVal.images || folderVal.image || folderVal.imageUrl || folderVal.name || folderVal.title)) {
+                        addProductToCache(sellerFolder.key, folderVal);
+                    }
+                    if (sellerFolder && typeof sellerFolder.forEach === 'function') {
+                        sellerFolder.forEach(prodSnap => {
+                            addProductToCache(prodSnap.key, prodSnap.val() || {});
+                        });
+                    }
                 });
-                if (allOrdersList.length > 0) renderOrdersList(allOrdersList);
+                refreshOrdersAfterProductCache();
             }
         });
     }
@@ -622,50 +693,55 @@
 
     function getOrderImage(order) {
         if (!order) return DEFAULT_FALLBACK_IMG;
+
+        // 1. Image saved directly on the order.
         let img = extractImageFromObject(order);
         if (img) return img;
 
-        if (Array.isArray(order.items) && order.items.length > 0) {
-            for (const item of order.items) {
-                img = extractImageFromObject(item);
-                if (img) return img;
-                const pId = item.id || item.productId;
-                if (pId && productsMapById[pId]) return productsMapById[pId];
-                const pName = (item.name || item.title || '').toLowerCase().trim();
-                if (pName && productsMapByName[pName]) return productsMapByName[pName];
-            }
+        const orderItems = Array.isArray(order.items)
+            ? order.items
+            : (order.items && typeof order.items === 'object' ? Object.values(order.items) : []);
+
+        // 2. Image saved on any item inside the order.
+        for (const item of orderItems) {
+            img = extractImageFromObject(item);
+            if (img) return img;
         }
 
-        const pId = order.productId || order.id;
+        // 3. Match a product by ID.
+        const pId = order.productId || order.product_id;
         if (pId && productsMapById[pId]) return productsMapById[pId];
+        if (order.id && productsMapById[order.id]) return productsMapById[order.id];
 
-        const pName = (order.productName || '').toLowerCase().trim();
-        if (pName && productsMapByName[pName]) return productsMapByName[pName];
-
-        if (pName) {
-            for (const [k, v] of Object.entries(productsMapByName)) {
-                if (pName.includes(k) || k.includes(pName)) return v;
-            }
+        for (const item of orderItems) {
+            const itemId = item.id || item.productId || item.product_id;
+            if (itemId && productsMapById[itemId]) return productsMapById[itemId];
         }
+
+        // 4. Match by product name OR title (handles "Size/Qty" suffix too).
+        img = findProductImageByName(order.productName || order.name || order.title || '');
+        if (img) return img;
+
+        for (const item of orderItems) {
+            img = findProductImageByName(item.name || item.title || item.productName || '');
+            if (img) return img;
+        }
+
         return DEFAULT_FALLBACK_IMG;
     }
 
     function getItemImage(item) {
         if (!item) return DEFAULT_FALLBACK_IMG;
+
         let img = extractImageFromObject(item);
         if (img) return img;
 
-        const pId = item.id || item.productId;
+        const pId = item.id || item.productId || item.product_id;
         if (pId && productsMapById[pId]) return productsMapById[pId];
 
-        const pName = (item.name || item.title || '').toLowerCase().trim();
-        if (pName && productsMapByName[pName]) return productsMapByName[pName];
+        img = findProductImageByName(item.name || item.title || item.productName || '');
+        if (img) return img;
 
-        if (pName) {
-            for (const [k, v] of Object.entries(productsMapByName)) {
-                if (pName.includes(k) || k.includes(pName)) return v;
-            }
-        }
         return DEFAULT_FALLBACK_IMG;
     }
 
@@ -1066,7 +1142,7 @@
 
                     <div class="meesho-item-body">
                         <div class="meesho-thumb-wrap">
-                            <img src="${escapeHtml(mainImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" alt="Product Photo" loading="lazy">
+                            <img src="${escapeHtml(mainImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" alt="Product Photo" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                         </div>
                         <div class="meesho-item-details">
                             <h3 class="meesho-item-title">${mainTitle}</h3>
@@ -1090,20 +1166,8 @@
 
     const searchInput = document.getElementById('orderSearchInput');
     if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            if (!query) {
-                renderOrdersList(allOrdersList);
-                return;
-            }
-
-            const filtered = allOrdersList.filter(o => {
-                const idMatch = String(o.id || '').toLowerCase().includes(query);
-                const titleMatch = String(o.productName || '').toLowerCase().includes(query);
-                const itemsMatch = Array.isArray(o.items) && o.items.some(i => (i.name || i.title || '').toLowerCase().includes(query));
-                return idMatch || titleMatch || itemsMatch;
-            });
-            renderOrdersList(filtered);
+        searchInput.addEventListener('input', () => {
+            renderOrdersList(getOrdersMatchingCurrentSearch());
         });
     }
 
@@ -1125,7 +1189,7 @@
                 const itemImg = getItemImage(item);
                 itemsListHtml += `
                     <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
-                        <img src="${escapeHtml(itemImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;">
+                        <img src="${escapeHtml(itemImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                         <div style="flex-grow:1; min-width:0;">
                             <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name || 'Product')}</div>
                             <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(item.price || '0')} | Qty: ${item.quantity || 1} • Size: ${escapeHtml(item.selectedSize || item.size || 'Free Size')}</div>
@@ -1136,7 +1200,7 @@
             const singleImg = getOrderImage(order);
             itemsListHtml += `
                 <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
-                    <img src="${escapeHtml(singleImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;">
+                    <img src="${escapeHtml(singleImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                     <div style="flex-grow:1; min-width:0;">
                         <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(order.productName || 'Product')}</div>
                         <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(order.price || '0')} | Qty: ${order.quantity || 1} • Size: ${escapeHtml(order.selectedSize || 'Free Size')}</div>
