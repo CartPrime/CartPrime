@@ -608,6 +608,7 @@
 
         .admin-prod-item { display: flex; gap: 12px; align-items: center; background: #f8fafc; border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); margin-bottom: 8px; }
         .admin-prod-img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #fff; flex-shrink: 0; cursor: pointer; }
+        img.img-fallback { object-fit: contain !important; background: #fff !important; padding: 2px; }
         .highlight-size { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
         .highlight-qty { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
 
@@ -2257,6 +2258,337 @@ let globalProductsCache = {};
 let globalUsersList = [];
 let extractedFetchedReviews = [];
 
+/* ========================================================
+   IMAGE RESOLUTION HELPERS (reliable images + fallbacks everywhere)
+   ======================================================== */
+// Percent-encoded SVG with NO quote characters so it is safe inside inline onerror="..."
+const DEFAULT_FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect width=%27200%27 height=%27200%27 rx=%2724%27 fill=%27%23f8fafc%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2758%27 fill=%27%23fff7e6%27 stroke=%27%23fde3a7%27 stroke-width=%272%27/%3E%3Cpath d=%27M135 76h-12c0-12.7-10.3-23-23-23s-23 10.3-23 23H65c-6.6 0-12 5.4-12 12v64c0 6.6 5.4 12 12 12h70c6.6 0 12-5.4 12-12V88c0-6.6-5.4-12-12-12zm-35-15c7.2 0 13 5.8 13 13H87c0-7.2 5.8-13 13-13zm35 91H65V88h70v64z%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E";
+
+let adminProductImages = { byId: {}, byName: {} };
+let adminSellerProductImages = { byId: {}, byName: {} };
+let returnOrdersRegistry = [];
+
+function escapeImgAttr(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function isUsableImageUrl(url) {
+    if (typeof url !== 'string') return false;
+    const u = url.trim();
+    if (u.length < 8) return false;
+    if (/placeholder\.com|via\.placeholder|placehold\.co|dummyimage\.com/i.test(u)) return false;
+    if (/^(javascript|vbscript|data:text\/html)/i.test(u)) return false;
+    return true;
+}
+
+// Extracts a usable image URL from a string, array/object map or nested { url/src/image } object.
+function extractImageUrlFromValue(value, depth = 0) {
+    if (depth > 5 || value === null || value === undefined) return null;
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return null;
+        if (isUsableImageUrl(trimmed)) return trimmed;
+        const match = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
+        if (match && isUsableImageUrl(match[0])) return match[0];
+        return null;
+    }
+    if (Array.isArray(value)) {
+        for (const entry of value) {
+            const found = extractImageUrlFromValue(entry, depth + 1);
+            if (found) return found;
+        }
+        return null;
+    }
+    if (typeof value === 'object') {
+        const nestedKeys = ['url', 'src', 'image', 'imageUrl', 'imageURL', 'image_url', 'img', 'imgUrl', 'productImage', 'productImageUrl', 'downloadURL', 'link', 'href', 'value'];
+        for (const k of nestedKeys) {
+            if (value[k] !== undefined) {
+                const found = extractImageUrlFromValue(value[k], depth + 1);
+                if (found) return found;
+            }
+        }
+    }
+    return null;
+}
+
+// Picks the first usable image URL from any product / order / item / banner / complaint object.
+function extractImageFromObject(obj) {
+    if (!obj) return null;
+    if (typeof obj === 'string') return isUsableImageUrl(obj) ? obj.trim() : null;
+    if (typeof obj !== 'object') return null;
+
+    const singleFields = [
+        'image', 'productImage', 'productImageUrl', 'imageUrl', 'imageURL', 'image_url', 'img', 'imgUrl',
+        'productImg', 'photo', 'photoUrl', 'thumbnail', 'thumbnailUrl', 'picture', 'itemImage',
+        'product_image', 'imageLink', 'mainImage', 'coverImage', 'bannerImage', 'bannerUrl',
+        'screenshot', 'proof', 'proofImage', 'attachment'
+    ];
+    for (const field of singleFields) {
+        if (obj[field] !== undefined && obj[field] !== null && obj[field] !== '') {
+            const found = extractImageUrlFromValue(obj[field]);
+            if (found) return found;
+        }
+    }
+
+    const collections = [obj.images, obj.imageUrls, obj.photos, obj.pictures, obj.attachments, obj.screenshots];
+    for (const coll of collections) {
+        if (!coll) continue;
+        if (Array.isArray(coll) || typeof coll === 'object' || typeof coll === 'string') {
+            const found = extractImageUrlFromValue(coll);
+            if (found) return found;
+        }
+    }
+
+    if (obj.product && typeof obj.product === 'object') {
+        const nested = extractImageFromObject(obj.product);
+        if (nested) return nested;
+    }
+    if (obj.item && typeof obj.item === 'object') {
+        const nestedItem = extractImageFromObject(obj.item);
+        if (nestedItem) return nestedItem;
+    }
+    return null;
+}
+
+function normalizeProductName(value) {
+    return String(value || '')
+        .toLowerCase()
+        .replace(/^\s*\([^)]*\)\s*/i, ' ')
+        .replace(/\s*\(size\s*:[^)]*\)\s*/gi, ' ')
+        .replace(/\s*[-–,]?\s*size\s*:[^,)]+/gi, ' ')
+        .replace(/\s*[-–,]?\s*qty\s*:[^,)]+/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function compactProductName(value) {
+    return normalizeProductName(value).replace(/[^a-z0-9]+/g, '');
+}
+
+function registerProductImageInMap(map, id, data) {
+    if (!data || typeof data !== 'object') return null;
+    const img = extractImageFromObject(data);
+    if (!img) return null;
+
+    if (id) map.byId[id] = img;
+    [data.name, data.title, data.productName, data.itemName].forEach(label => {
+        if (typeof label !== 'string' || !label.trim()) return;
+        const raw = label.toLowerCase().trim();
+        const clean = normalizeProductName(label);
+        const compact = compactProductName(label);
+        if (raw) map.byName[raw] = img;
+        if (clean) map.byName[clean] = img;
+        if (compact && compact.length >= 3) map.byName['c:' + compact] = img;
+    });
+    return img;
+}
+
+function indexCatalogProduct(id, data) {
+    return registerProductImageInMap(adminProductImages, id, data);
+}
+
+function indexSellerProduct(id, data) {
+    if (!data || typeof data !== 'object') return;
+    const skipKeys = new Set(['reviews', 'specs', 'ratings', 'comments', 'meta']);
+    const looksLikeProduct = !!(data.images || data.image || data.imageUrl || data.img || data.name || data.title);
+    if (looksLikeProduct) registerProductImageInMap(adminSellerProductImages, id, data);
+
+    Object.keys(data).forEach(k => {
+        if (skipKeys.has(k)) return;
+        const child = data[k];
+        if (child && typeof child === 'object' && !Array.isArray(child)) {
+            if (child.images || child.image || child.imageUrl || child.img || child.name || child.title || child.products) {
+                registerProductImageInMap(adminSellerProductImages, k, child);
+                if (child.products && typeof child.products === 'object') {
+                    Object.keys(child.products).forEach(pk => {
+                        const pv = child.products[pk];
+                        if (pv && typeof pv === 'object') registerProductImageInMap(adminSellerProductImages, pk, pv);
+                    });
+                }
+            }
+        }
+    });
+}
+
+function findProductImageInMap(map, id, names) {
+    if (id && map.byId[id]) return map.byId[id];
+
+    const nameList = Array.isArray(names) ? names : [names];
+    for (const nm of nameList) {
+        if (typeof nm !== 'string' || !nm.trim()) continue;
+        const raw = nm.toLowerCase().trim();
+        if (map.byName[raw]) return map.byName[raw];
+        const clean = normalizeProductName(nm);
+        if (clean && map.byName[clean]) return map.byName[clean];
+        const compact = compactProductName(nm);
+        if (compact && map.byName['c:' + compact]) return map.byName['c:' + compact];
+    }
+
+    // Partial fuzzy match for slightly trimmed/changed product names (e.g. "(1pis) Product Name (Size: Free Size, Qty: 1)")
+    for (const nm of nameList) {
+        const compact = compactProductName(nm);
+        if (!compact || compact.length < 5) continue;
+        for (const [key, value] of Object.entries(map.byName)) {
+            if (!key.startsWith('c:')) continue;
+            const kc = key.slice(2);
+            if (kc.length >= 5 && (compact === kc || compact.includes(kc) || kc.includes(compact))) return value;
+        }
+    }
+    return null;
+}
+
+function findCachedProductImage(ids, names) {
+    const idList = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+    for (const map of [adminProductImages, adminSellerProductImages]) {
+        for (const id of idList) {
+            if (map.byId[id]) return map.byId[id];
+        }
+    }
+    for (const map of [adminProductImages, adminSellerProductImages]) {
+        const found = findProductImageInMap(map, null, names);
+        if (found) return found;
+    }
+    return null;
+}
+
+function resolveCatalogProductImage(productKey, product) {
+    return extractImageFromObject(product)
+        || findCachedProductImage([productKey, product && product.id], [product && product.name, product && product.title])
+        || DEFAULT_FALLBACK_IMG;
+}
+
+function getProductImageList(product) {
+    const out = [];
+    if (!product || typeof product !== 'object') return out;
+    const pushUrl = (value) => {
+        if (typeof value === 'string') {
+            const u = value.trim();
+            if (isUsableImageUrl(u) && !out.includes(u)) out.push(u);
+        } else if (value && typeof value === 'object') {
+            const nested = extractImageUrlFromValue(value);
+            if (nested && !out.includes(nested)) out.push(nested);
+        }
+    };
+    if (Array.isArray(product.images)) product.images.forEach(pushUrl);
+    else if (product.images && typeof product.images === 'object') Object.values(product.images).forEach(pushUrl);
+    else if (typeof product.images === 'string') pushUrl(product.images);
+
+    if (out.length === 0) {
+        const single = extractImageFromObject(product);
+        if (single) out.push(single);
+    }
+    return out;
+}
+
+function getOrderItemsArray(order) {
+    if (!order || typeof order !== 'object') return [];
+    const sources = [order.items, order.cartItems, order.products];
+    for (const raw of sources) {
+        if (!raw) continue;
+        let list = [];
+        if (Array.isArray(raw)) list = raw.filter(it => it && typeof it === 'object');
+        else if (typeof raw === 'object') list = Object.values(raw).filter(it => it && typeof it === 'object');
+        if (list.length > 0) return list;
+    }
+    return [];
+}
+
+function resolveOrderItemImage(item, order) {
+    if (!item) return resolveOrderImage(order);
+    const direct = extractImageFromObject(item);
+    if (direct) return direct;
+
+    const ids = [item.id, item.productId, item.product_id, item.productKey, item.key];
+    const names = [item.name, item.title, item.productName, item.itemName];
+    const cached = findCachedProductImage(ids, names);
+    if (cached) return cached;
+    return DEFAULT_FALLBACK_IMG;
+}
+
+function resolveOrderImage(order) {
+    if (!order) return DEFAULT_FALLBACK_IMG;
+    const direct = extractImageFromObject(order);
+    if (direct) return direct;
+
+    const items = getOrderItemsArray(order);
+    for (const item of items) {
+        const img = extractImageFromObject(item);
+        if (img) return img;
+    }
+
+    const ids = [order.productId, order.product_id, order.id];
+    const names = [order.productName, order.name, order.title];
+    items.forEach(item => {
+        ids.push(item.id, item.productId, item.product_id, item.productKey, item.key);
+        names.push(item.name, item.title, item.productName, item.itemName);
+    });
+
+    const cached = findCachedProductImage(ids, names);
+    if (cached) return cached;
+    return DEFAULT_FALLBACK_IMG;
+}
+
+function extractPaymentProofImage(order) {
+    if (!order || typeof order !== 'object') return '';
+    const fields = ['paymentProof', 'paymentProofUrl', 'paymentScreenshot', 'paymentScreenshotUrl', 'paymentImage', 'paymentProofImage', 'transactionProof', 'transactionScreenshot', 'proofImage', 'paymentSlip', 'slipImage', 'screenshot', 'proof'];
+    for (const f of fields) {
+        const found = extractImageUrlFromValue(order[f]);
+        if (found) return found;
+    }
+    if (order.payment && typeof order.payment === 'object') {
+        const nested = extractPaymentProofImage(order.payment);
+        if (nested) return nested;
+    }
+    const items = getOrderItemsArray(order);
+    for (const item of items) {
+        for (const f of fields) {
+            const found = extractImageUrlFromValue(item[f]);
+            if (found) return found;
+        }
+    }
+    return '';
+}
+
+function resolveProofUrl(value) {
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return '';
+        return extractImageUrlFromValue(trimmed) || '';
+    }
+    return extractImageUrlFromValue(value) || '';
+}
+
+// Encodes any URL so it can safely sit inside onclick="viewProof(decodeURIComponent('...'))"
+function jsUrlArg(url) {
+    return encodeURIComponent(String(url || '')).replace(/'/g, '%27');
+}
+
+// Builds src + inline onerror fallback attributes for any <img>.
+function imgFallbackAttrs(url) {
+    const safe = escapeImgAttr(isUsableImageUrl(url) ? url.trim() : DEFAULT_FALLBACK_IMG);
+    return `src="${safe}" onerror="this.onerror=null;this.dataset.fallbackApplied='1';this.classList.add('img-fallback');this.src='${DEFAULT_FALLBACK_IMG}'" referrerpolicy="no-referrer" decoding="async"`;
+}
+
+// Safety net: any <img> anywhere in the admin page that still fails gets the placeholder.
+document.addEventListener('error', (event) => {
+    const el = event.target;
+    if (!el || el.tagName !== 'IMG' || !el.isConnected) return;
+    if (el.src === DEFAULT_FALLBACK_IMG) return;
+    if (el.dataset && el.dataset.fallbackApplied === '1') return;
+    if (el.dataset) el.dataset.fallbackApplied = '1';
+    el.classList.add('img-fallback');
+    el.src = DEFAULT_FALLBACK_IMG;
+}, true);
+
+function refreshReturnCards() {
+    const returnContainer = document.getElementById('returnOrdersContainer');
+    if (!returnContainer || !returnOrdersRegistry.length) return;
+    returnContainer.innerHTML = "";
+    returnOrdersRegistry.forEach(entry => {
+        if (entry && entry.data) renderReturnCard(returnContainer, entry.data, entry.path);
+    });
+}
+
 window.triggerSingleUpload = (btn) => {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -2982,8 +3314,40 @@ window.saveBanner = () => {
 };
 
 window.viewProof = (imgUrl) => {
-    if(!imgUrl) return Swal.fire('No Proof', 'Customer did not upload a screenshot.', 'info');
-    Swal.fire({ imageUrl: imgUrl, imageAlt: 'Proof Image', title: 'Attached Proof / Image', confirmButtonColor: '#000' });
+    const usableUrl = resolveProofUrl(imgUrl);
+    if (!usableUrl || usableUrl === DEFAULT_FALLBACK_IMG) {
+        return Swal.fire('No Proof', 'Customer did not upload a screenshot.', 'info');
+    }
+
+    // Preload first so a dead/blocked image link shows a clean message instead of a broken image in the popup.
+    Swal.fire({
+        title: 'Loading Image...',
+        allowOutsideClick: true,
+        showConfirmButton: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    const probe = new Image();
+    let settled = false;
+    const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (ok) {
+            Swal.fire({ imageUrl: usableUrl, imageAlt: 'Proof Image', title: 'Attached Proof / Image', confirmButtonColor: '#000' });
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Image Not Available',
+                text: 'The attached image could not be loaded. It may have been removed or the link is broken.',
+                confirmButtonColor: '#000'
+            });
+        }
+    };
+    const timer = setTimeout(() => finish(false), 9000);
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = () => { clearTimeout(timer); finish(probe.naturalWidth > 0); };
+    probe.onerror = () => { clearTimeout(timer); finish(false); };
+    probe.src = usableUrl;
 };
 
 function updateOrdersChart(statusData) {
@@ -3517,6 +3881,7 @@ onValue(ref(db, 'orders'), snap => {
     if (returnContainer) returnContainer.innerHTML = "";
     
     globalOrdersCache = {};
+    returnOrdersRegistry = [];
 
     let totalOrderCount = 0;
     let statusCounts = { Pending: 0, Confirmed: 0, Shipped: 0, 'Today Arriving': 0, Delivered: 0, Rejected: 0, Returned: 0, 'Return Requested': 0 };
@@ -3601,6 +3966,7 @@ onValue(ref(db, 'orders'), snap => {
 
             if (st === 'Return Requested' || st === 'Returned') {
                 hasReturns = true;
+                returnOrdersRegistry.push({ path, data });
                 if (returnContainer) renderReturnCard(returnContainer, data, path);
             }
         } 
@@ -3622,6 +3988,7 @@ onValue(ref(db, 'orders'), snap => {
 
                     if (st === 'Return Requested' || st === 'Returned') {
                         hasReturns = true;
+                        returnOrdersRegistry.push({ path, data: nestedData });
                         if (returnContainer) renderReturnCard(returnContainer, nestedData, path);
                     }
                 }
@@ -3748,7 +4115,7 @@ window.viewFullOrderDetails = (path) => {
     const payStatus = o.paymentStatus || "Pending";
     const currentStatus = o.status || "Pending";
     const statusClass = currentStatus.replace(/\s+/g, '');
-    const proofImg = o.paymentProof || ""; 
+    const proofImg = extractPaymentProofImage(o);
     const payMethod = o.paymentMethod || (o.transactionId ? "UPI Payment" : "Cash On Delivery");
     const fullAddress = o.address || 'No Address Provided';
     const fullOrderId = o.orderId || path.split('/').pop();
@@ -3756,37 +4123,40 @@ window.viewFullOrderDetails = (path) => {
     const cleanPhone = String(userPhone).replace(/[^0-9]/g, '');
 
     let productsListHtml = "";
-    if (o.items && Array.isArray(o.items) && o.items.length > 0) {
-        o.items.forEach(item => {
-            let pImg = item.image || item.productImage || "https://via.placeholder.com/150";
-            let pSize = item.size || item.selectedSize || "N/A";
-            let pQty = item.quantity || item.qty || 1;
+    const orderItems = getOrderItemsArray(o);
+    if (orderItems.length > 0) {
+        orderItems.forEach(item => {
+            const pImg = resolveOrderItemImage(item, o);
+            const pSize = item.size || item.selectedSize || "N/A";
+            const pQty = item.quantity || item.qty || 1;
+            const pName = item.name || item.title || item.productName || 'Product';
 
             productsListHtml += `
             <div class="admin-prod-item">
-                <img src="${pImg}" class="admin-prod-img" onclick="viewProof('${pImg}')">
+                <img ${imgFallbackAttrs(pImg)} class="admin-prod-img" alt="${escapeImgAttr(pName)}" onclick="viewProof(decodeURIComponent('${jsUrlArg(pImg)}'))">
                 <div style="flex: 1; min-width: 0;">
-                    <p style="font-size: 13px; font-weight: 700; color: var(--text-main);">${item.name || item.title || 'Product'}</p>
+                    <p style="font-size: 13px; font-weight: 700; color: var(--text-main);">${esc(pName)}</p>
                     <div style="margin-top: 4px; display: flex; align-items: center; gap: 6px;">
-                        <span class="highlight-size">Size: ${pSize}</span>
-                        <span class="highlight-qty">Qty: ${pQty}</span>
+                        <span class="highlight-size">Size: ${esc(pSize)}</span>
+                        <span class="highlight-qty">Qty: ${esc(pQty)}</span>
                     </div>
                 </div>
             </div>`;
         });
     } else {
-        let pImg = o.productImage || "https://via.placeholder.com/150";
-        let pSize = o.selectedSize || "N/A";
-        let pQty = o.quantity || o.qty || 1;
+        const pImg = resolveOrderImage(o);
+        const pSize = o.selectedSize || "N/A";
+        const pQty = o.quantity || o.qty || 1;
+        const pName = o.productName || o.name || o.title || 'Product';
 
         productsListHtml = `
         <div class="admin-prod-item">
-            <img src="${pImg}" class="admin-prod-img" onclick="viewProof('${pImg}')">
+            <img ${imgFallbackAttrs(pImg)} class="admin-prod-img" alt="${escapeImgAttr(pName)}" onclick="viewProof(decodeURIComponent('${jsUrlArg(pImg)}'))">
             <div style="flex: 1; min-width: 0;">
-                <p style="font-size: 13px; font-weight: 700; color: var(--text-main);">${o.productName || 'Product'}</p>
+                <p style="font-size: 13px; font-weight: 700; color: var(--text-main);">${esc(pName)}</p>
                 <div style="margin-top: 4px; display: flex; align-items: center; gap: 6px;">
-                    <span class="highlight-size">Size: ${pSize}</span>
-                    <span class="highlight-qty">Qty: ${pQty}</span>
+                    <span class="highlight-size">Size: ${esc(pSize)}</span>
+                    <span class="highlight-qty">Qty: ${esc(pQty)}</span>
                 </div>
             </div>
         </div>`;
@@ -3833,7 +4203,7 @@ window.viewFullOrderDetails = (path) => {
             ${o.deliveryDate ? `<p style="margin-top:4px; color:#0284c7; font-weight:bold;"><i class="fa fa-truck"></i> Delivery Date: ${o.deliveryDate}</p>` : ''}
             
             ${proofImg ? `
-                <button onclick="viewProof('${proofImg}')" style="margin-top:10px; background:#1e293b; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; width:100%;">
+                <button onclick="viewProof(decodeURIComponent('${jsUrlArg(proofImg)}'))" style="margin-top:10px; background:#1e293b; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; width:100%;">
                     <i class="fa fa-image"></i> View Customer Payment Screenshot
                 </button>
             ` : ''}
@@ -3882,6 +4252,9 @@ function renderReturnCard(container, o, path) {
     const refundDetails = o.refundDetails || 'N/A';
     const userEmail = o.refundEmail || o.email || 'No Email Provided';
     const fullOrderId = o.orderId || path.split('/').pop();
+    const returnImg = resolveOrderImage(o);
+    const firstReturnItem = getOrderItemsArray(o)[0] || {};
+    const returnTitle = o.productName || firstReturnItem.name || firstReturnItem.title || 'Product';
     
     container.innerHTML += `
     <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
@@ -3898,8 +4271,8 @@ function renderReturnCard(container, o, path) {
             </span>
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${o.productImage || (o.items && o.items[0] ? o.items[0].image : '') || ''}" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
-            <div><p style="font-size:13.5px; font-weight:700;">${o.productName || 'Product'}</p></div>
+            <img ${imgFallbackAttrs(returnImg)} class="admin-prod-img" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" alt="${escapeImgAttr(returnTitle)}" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnImg)}'))">
+            <div style="min-width:0;"><p style="font-size:13.5px; font-weight:700; word-break:break-word;">${esc(returnTitle)}</p></div>
         </div>
         <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
             <p style="font-weight: 700; color: #ef4444; margin-bottom: 6px;"><i class="fa-solid fa-money-bill-transfer"></i> REFUND DETAILS</p>
@@ -4306,14 +4679,16 @@ onValue(ref(db, 'products'), snap => {
     }
     
     globalProductsCache = {};
+    adminProductImages = { byId: {}, byName: {} };
     let totalProductsCount = 0;
     
     if (snap.exists()) {
         snap.forEach(child => {
             totalProductsCount++;
-            const p = child.val();
+            const p = child.val() || {};
             const pKey = child.key;
             globalProductsCache[pKey] = { ...p, key: pKey };
+            indexCatalogProduct(pKey, p);
 
             const isOut = p.outOfStock === true;
             const isHome = p.showOnHome === true; 
@@ -4328,8 +4703,9 @@ onValue(ref(db, 'products'), snap => {
             }
             
             if (list) {
+                const pImg = resolveCatalogProductImage(pKey, p);
                 list.innerHTML += `<tr>
-                    <td><img src="${p.images ? p.images[0] : ''}" width="42" height="42" style="object-fit:cover; border-radius:8px; border:1px solid var(--border);"></td>
+                    <td><img ${imgFallbackAttrs(pImg)} width="42" height="42" style="object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" alt="${escapeImgAttr(p.name || 'Product')}" onclick="viewProof(decodeURIComponent('${jsUrlArg(pImg)}'))"></td>
                     <td><strong style="color:var(--text-main); font-size:14px;">${p.name || 'N/A'}</strong></td>
                     <td><strong style="color:#10b981;">₹${p.price || '0'}</strong></td>
                     <td><span class="views-badge"><i class="fa fa-eye"></i> ${viewsCount}</span></td>
@@ -4351,6 +4727,18 @@ onValue(ref(db, 'products'), snap => {
     }
     const totalProdStat = document.getElementById('stat-total-products');
     if (totalProdStat) totalProdStat.innerText = totalProductsCount;
+    refreshReturnCards();
+});
+
+// Cache images from seller-products too, so old orders/returns with seller products show the right photo.
+onValue(ref(db, 'seller-products'), snap => {
+    adminSellerProductImages = { byId: {}, byName: {} };
+    if (snap.exists()) {
+        snap.forEach(child => {
+            indexSellerProduct(child.key, child.val() || {});
+        });
+    }
+    refreshReturnCards();
 });
 
 window.openAddReviewModal = async (productKey) => {
@@ -4406,9 +4794,10 @@ onValue(ref(db, 'banners'), snap => {
         return;
     }
     snap.forEach(child => {
-        const b = child.val();
+        const b = child.val() || {};
+        const bImg = extractImageFromObject(b) || DEFAULT_FALLBACK_IMG;
         bannerTable.innerHTML += `<tr>
-            <td><img src="${b.imageUrl}" style="max-width:220px; max-height:80px; border-radius:10px; object-fit:cover; border:1px solid var(--border);"></td>
+            <td><img ${imgFallbackAttrs(bImg)} style="max-width:220px; max-height:80px; border-radius:10px; object-fit:cover; border:1px solid var(--border); cursor:pointer;" alt="Promotional Banner" onclick="viewProof(decodeURIComponent('${jsUrlArg(bImg)}'))"></td>
             <td>
                 <button style="color:#ef4444; background:#fef2f2; border:1px solid #fecaca; padding:7px 12px; border-radius:8px; cursor:pointer;" onclick="deleteItem('banners/${child.key}')">
                     <i class="fa fa-trash"></i> Delete
@@ -4472,8 +4861,9 @@ window.editProduct = (key) => {
         const ic = document.getElementById('imageInputs'); 
         if (ic) {
             ic.innerHTML = "";
-            if(p.images && p.images.length > 0) {
-                p.images.forEach(u => { 
+            const productImages = getProductImageList(p);
+            if(productImages.length > 0) {
+                productImages.forEach(u => { 
                     ic.innerHTML += `
                     <div class="img-input-row">
                         <input type="text" class="p-img-link" value="${esc(u)}">
@@ -4756,7 +5146,7 @@ function renderAllComplaints() {
         const orderId = c.orderId || c.orderRef || c.orderNumber || '';
         const category = c.category || c.subject || c.title || c.issue || c.topic || 'General Support Ticket';
         const message = c.message || c.complaint || c.complaintText || c.description || c.details || c.problem || c.query || c.text || c.reason || 'No description provided.';
-        const proofImg = c.image || c.imageUrl || c.photo || c.screenshot || c.proof || c.attachment || '';
+        const proofImg = extractImageFromObject(c) || '';
         const dateStr = c.date || c.timestamp || c.createdAt || 'Recent';
 
         const searchHaystack = `${customerName} ${customerPhone} ${customerEmail} ${ticketId} ${orderId} ${category} ${message}`.toLowerCase();
@@ -4800,8 +5190,8 @@ function renderAllComplaints() {
                 
                 ${proofImg ? `
                     <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
-                        <img src="${proofImg}" style="width:50px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" onclick="viewProof('${proofImg}')">
-                        <span style="font-size:12px; font-weight:700; color:#2563eb; cursor:pointer;" onclick="viewProof('${proofImg}')">
+                        <img ${imgFallbackAttrs(proofImg)} style="width:50px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" alt="Customer uploaded proof" onclick="viewProof(decodeURIComponent('${jsUrlArg(proofImg)}'))">
+                        <span style="font-size:12px; font-weight:700; color:#2563eb; cursor:pointer;" onclick="viewProof(decodeURIComponent('${jsUrlArg(proofImg)}'))">
                             <i class="fa fa-image"></i> View Customer Uploaded Screenshot/Photo
                         </span>
                     </div>
