@@ -268,6 +268,7 @@
         /* --- Main Area & Top Bar --- */
         .main-wrapper {
             flex: 1;
+            min-width: 0;
             margin-left: 260px;
             display: flex;
             flex-direction: column;
@@ -1177,6 +1178,207 @@
             .tab-title { font-size: 20px; }
         }
 
+        /* ============================================================
+           V2 POLISH: Order Confirmation Center, Badges & Modern Look
+           ============================================================ */
+        body {
+            background:
+                radial-gradient(1200px 500px at 100% -10%, #e8f0ff 0%, transparent 55%),
+                radial-gradient(900px 420px at -10% 0%, #eef2ff 0%, transparent 50%),
+                var(--bg-body);
+            background-attachment: fixed;
+        }
+        .desktop-sidebar {
+            background: linear-gradient(180deg, #070b13 0%, #0b1222 55%, #0a1020 100%);
+            box-shadow: 8px 0 28px rgba(2, 6, 23, 0.18);
+        }
+        .sidebar-menu::-webkit-scrollbar { width: 5px; }
+        .sidebar-menu::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+        .top-navbar { box-shadow: 0 6px 24px -18px rgba(15, 23, 42, 0.35); }
+        .main-content { padding-top: 30px; }
+        .admin-card {
+            border-color: #e6edf9;
+            border-radius: 18px;
+            box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 26px -22px rgba(15,23,42,0.22);
+        }
+        .stat-card {
+            border-color: #e6edf9;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 18px;
+        }
+        .stat-card::after { background: linear-gradient(90deg, #2563eb, #7c3aed, #06b6d4); height: 4px; }
+        .tab-title i {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px !important;
+        }
+        .section-header { margin-bottom: 20px; }
+        .search-box input { padding-top: 13px; padding-bottom: 47px; padding-bottom: 13px; }
+        .search-box input:focus { background: #ffffff; }
+
+        /* Order Confirmation Center */
+        .confirm-center {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.35), transparent 40%),
+                linear-gradient(135deg, #0b1222 0%, #13213f 55%, #1d3a7a 100%);
+            box-shadow: 0 16px 38px -18px rgba(15, 23, 42, 0.55);
+            position: relative;
+            overflow: hidden;
+        }
+        .confirm-center::after {
+            content: '\f1d8';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 160px;
+            top: -28px;
+            font-size: 130px;
+            color: rgba(255, 255, 255, 0.045);
+            transform: rotate(-14deg);
+            pointer-events: none;
+        }
+        .confirm-center-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 240px;
+            flex: 1 1 360px;
+            position: relative;
+            z-index: 1;
+        }
+        .confirm-center-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+            box-shadow: 0 10px 22px -8px rgba(56, 189, 248, 0.75);
+        }
+        .confirm-center h3 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
+        .confirm-center p { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.5; }
+        .confirm-center-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .confirm-stat {
+            min-width: 88px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .confirm-stat strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.1; }
+        .confirm-stat span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #cbd5e1; }
+        .confirm-stat.is-sent strong { color: #6ee7b7; }
+        .confirm-stat.is-pending strong { color: #fcd34d; }
+
+        .btn-table-confirm {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            border: 1px solid transparent;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 11.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 8px -2px rgba(37, 99, 235, 0.45);
+        }
+        .btn-table-confirm:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.55); color: #fff; }
+        .btn-table-confirm.is-sent {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+            box-shadow: none;
+        }
+        .btn-table-confirm.is-sent:hover { background: #d1fae5; color: #065f46; }
+
+        .confirm-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            letter-spacing: 0.1px;
+        }
+        .confirm-badge.confirm-sent { background: #dcfce7; color: #15803d; }
+        .confirm-badge.confirm-pending { background: #fef3c7; color: #b45309; }
+
+        .order-detail-popup::-webkit-scrollbar { width: 5px; }
+        .order-detail-popup::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .swal2-popup.custom-verify-modal { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #orderConfirmMessage {
+            box-sizing: border-box;
+            font-family: inherit;
+            resize: vertical;
+            background: #f8fafc !important;
+            border: 1px solid #dbe4f0 !important;
+            color: #0f172a !important;
+        }
+        #orderConfirmChannel {
+            box-sizing: border-box;
+            font-family: inherit;
+            margin: 0 0 10px 0 !important;
+            padding: 11px 12px !important;
+            font-size: 13px !important;
+            background: #f8fafc !important;
+            border: 1px solid #dbe4f0 !important;
+        }
+
+        /* Message status pills inside order details */
+        .confirm-channel-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #4338ca;
+            border: 1px solid #e0e7ff;
+        }
+
+        @media (max-width: 600px) {
+            .confirm-center { padding: 16px; }
+            .confirm-center-stats { width: 100%; }
+            .confirm-stat { flex: 1; min-width: 0; }
+            .main-content { padding: 16px 12px 90px 12px; }
+            .admin-card { padding: 16px; border-radius: 16px; }
+            .top-navbar { padding: 11px 14px; height: auto; min-height: 64px; }
+            .order-actions-btn button, .btn-table-confirm { width: 100%; justify-content: center; }
+        }
+
     </style>
 </head>
 <body>
@@ -1528,6 +1730,27 @@
                     <div>
                         <h2 class="tab-title"><i class="fa-solid fa-box-open"></i> Customer Orders</h2>
                         <p class="tab-subtitle">Inspect orders, update fulfillment statuses, and manage payments</p>
+                    </div>
+                </div>
+
+                <!-- Order Confirmation Center -->
+                <div class="confirm-center">
+                    <div class="confirm-center-info">
+                        <div class="confirm-center-icon"><i class="fa-solid fa-paper-plane"></i></div>
+                        <div>
+                            <h3>Automatic Order Confirmations</h3>
+                            <p>New orders are confirmed automatically via Telegram when the customer is linked, or with a single tap on WhatsApp. Use the Confirm button on any order to resend.</p>
+                        </div>
+                    </div>
+                    <div class="confirm-center-stats">
+                        <div class="confirm-stat is-sent">
+                            <strong id="confirmSentCount">0</strong>
+                            <span>Confirmed</span>
+                        </div>
+                        <div class="confirm-stat is-pending">
+                            <strong id="confirmPendingCount">0</strong>
+                            <span>Pending</span>
+                        </div>
                     </div>
                 </div>
 
@@ -2299,6 +2522,374 @@ const withTimeout = (p, ms = 15000) => Promise.race([
     new Promise((_, rej) => setTimeout(() => rej(new Error('Server response vannilla. Internet / Firebase Rules (write permission) check cheyyuka.')), ms))
 ]);
 
+/* ========================================================
+   ORDER CONFIRMATION ENGINE (Telegram auto-send + WhatsApp)
+   ======================================================= */
+const DEFAULT_STORE_URL = (window.location.origin && window.location.origin.startsWith('http'))
+    ? window.location.origin
+    : 'https://cartprime.vercel.app';
+
+function onlyDigits(value) {
+    return String(value ?? '').replace(/[^0-9]/g, '');
+}
+
+function toWhatsAppNumber(phone) {
+    let d = onlyDigits(phone);
+    if (d.length === 10) d = '91' + d;
+    else if (d.length === 11 && d.startsWith('0')) d = '91' + d.slice(1);
+    else if (d.length === 12 && d.startsWith('0')) d = d.slice(1);
+    else if (d.length === 13 && d.startsWith('091')) d = d.slice(1);
+    return d;
+}
+
+function getOrderCustomerPhone(order, path) {
+    if (!order) return '';
+    const candidates = [order.customerPhone, order.phone, order.mobile, order.userPhone, order.parentPhone];
+    if (path && path.includes('/')) candidates.push(path.split('/')[0]);
+    for (const c of candidates) {
+        const d = onlyDigits(c);
+        if (d.length >= 10) return d;
+    }
+    return '';
+}
+
+/* When the admin panel was opened. Auto-confirmations are only sent for orders
+   created after this moment, so cached / previously existing orders are never
+   accidentally messaged when the page reloads. */
+const ADMIN_PANEL_OPENED_AT = Date.now();
+
+function getOrderCreatedMs(order) {
+    if (!order) return 0;
+    const candidates = [order.createdAt, order.timestamp, order.orderTime, order.placedAt, order.time];
+    for (const c of candidates) {
+        if (typeof c === 'number' && isFinite(c) && c > 0) return c;
+        if (typeof c === 'string' && c.trim()) {
+            if (/^\d{10,}$/.test(c.trim())) return Number(c.trim());
+            const parsed = Date.parse(c);
+            if (!isNaN(parsed)) return parsed;
+        }
+    }
+    // Many CartPrime orders use the creation epoch (ms) as their orderId.
+    const oid = String(order.orderId || '').trim();
+    if (/^\d{13}$/.test(oid)) return Number(oid);
+    return 0;
+}
+
+function findCustomerTelegramChatId(order, path) {
+    if (!order) return '';
+    if (order.telegramChatId) return String(order.telegramChatId);
+
+    const phoneDigits = getOrderCustomerPhone(order, path);
+    if (!phoneDigits) return '';
+
+    const match = (globalUsersList || []).find(u => u.chatId && (
+        onlyDigits(u.phone) === phoneDigits ||
+        (u.phoneDigits && u.phoneDigits === phoneDigits) ||
+        onlyDigits(u.uid) === phoneDigits
+    ));
+    return match ? String(match.chatId) : '';
+}
+
+/* Fallback lookup straight from Firebase so that an order arriving before the
+   users listener has finished loading can still be auto-confirmed on Telegram. */
+async function lookupTelegramChatIdByPhone(phoneDigits) {
+    if (!phoneDigits) return '';
+
+    const localMatch = (globalUsersList || []).find(u => u.chatId && (
+        onlyDigits(u.phone) === phoneDigits || onlyDigits(u.uid) === phoneDigits
+    ));
+    if (localMatch) return String(localMatch.chatId);
+
+    try {
+        const directSnap = await get(ref(db, 'users/' + phoneDigits));
+        if (directSnap.exists() && directSnap.val() && directSnap.val().telegramChatId) {
+            return String(directSnap.val().telegramChatId);
+        }
+    } catch (e) { /* ignore and try a scan */ }
+
+    try {
+        const usersSnap = await get(ref(db, 'users'));
+        if (usersSnap.exists()) {
+            let found = '';
+            usersSnap.forEach(child => {
+                if (found) return;
+                const v = child.val() || {};
+                if (v.telegramChatId && (onlyDigits(v.phone) === phoneDigits || onlyDigits(child.key) === phoneDigits)) {
+                    found = String(v.telegramChatId);
+                }
+            });
+            return found;
+        }
+    } catch (e) { /* ignore lookup errors */ }
+
+    return '';
+}
+
+function buildOrderConfirmationMessage(order, path) {
+    const customerName = order.customerName || order.name || 'Customer';
+    const orderId = order.orderId || (path ? path.split('/').pop() : order.id) || 'N/A';
+    const status = order.status || 'Order Confirmed';
+    const paymentMethod = order.paymentMethod || (
+        String(order.transactionId || '').toUpperCase() === 'COD'
+            ? 'Cash on Delivery (COD)'
+            : 'Online Payment'
+    );
+
+    let itemsText = '';
+    const items = Array.isArray(order.items) ? order.items : [];
+    if (items.length > 0) {
+        itemsText = items.map((item, idx) => {
+            const nm = item.name || item.title || item.productName || 'Product';
+            const size = item.size || item.selectedSize;
+            const qty = item.quantity || item.qty || 1;
+            const price = item.price ? ` - ₹${item.price}` : '';
+            return `${idx + 1}. ${nm}${size ? ` (Size: ${size})` : ''} x ${qty}${price}`;
+        }).join('\n');
+    } else {
+        itemsText = `1. ${order.productName || 'Ordered item'}${order.selectedSize ? ` (Size: ${order.selectedSize})` : ''} x ${order.quantity || order.qty || 1}`;
+    }
+
+    const lines = [
+        '✅ Order Confirmed - CartPrime',
+        '',
+        `Hi ${customerName},`,
+        '',
+        'Thank you for shopping with CartPrime! Your order has been received and confirmed.',
+        '',
+        `Order ID: #${orderId}`,
+        `Order Date: ${order.date || new Date().toLocaleDateString('en-IN')}`,
+        `Status: ${status}`,
+        '',
+        'Items:',
+        itemsText,
+        '',
+        `Total Amount: ₹${order.price || '0'}`,
+        `Payment: ${paymentMethod}`,
+        order.deliveryDate ? `Expected Delivery: ${order.deliveryDate}` : null,
+        '',
+        `Track your order: ${DEFAULT_STORE_URL}/Orders.html`,
+        '',
+        'Thank you for choosing CartPrime!',
+        'Team CartPrime'
+    ];
+
+    return lines.filter(line => line !== null).join('\n');
+}
+
+async function markOrderConfirmation(path, channel, message) {
+    try {
+        await update(ref(db, 'orders/' + path), {
+            confirmationSent: true,
+            confirmationSentAt: new Date().toISOString(),
+            confirmationChannel: channel,
+            confirmationMessage: message
+        });
+    } catch (err) {
+        console.warn('Could not save confirmation status:', err);
+    }
+}
+
+let orderConfirmModalOpen = false;
+
+window.openOrderConfirmationModal = async (path, isNew = false) => {
+    const order = globalOrdersCache[path];
+    if (!order) {
+        Swal.fire('Order Not Found', 'This order is no longer available in the current list.', 'error');
+        return;
+    }
+    if (orderConfirmModalOpen) return;
+    orderConfirmModalOpen = true;
+
+    const customerPhone = getOrderCustomerPhone(order, path);
+    let chatId = findCustomerTelegramChatId(order, path);
+    if (!chatId) chatId = await lookupTelegramChatIdByPhone(customerPhone);
+    const customerName = order.customerName || 'Customer';
+    const defaultMessage = buildOrderConfirmationMessage(order, path);
+    const alreadySent = order.confirmationSent === true;
+
+    const channelOptions = [];
+    if (chatId) {
+        channelOptions.push(`<option value="telegram" selected>Telegram — send automatically now (free)</option>`);
+    }
+    if (customerPhone) {
+        channelOptions.push(`<option value="whatsapp"${chatId ? '' : ' selected'}>WhatsApp — open chat with message ready</option>`);
+    }
+    channelOptions.push(`<option value="copy"${(!chatId && !customerPhone) ? ' selected' : ''}>Copy message — send manually</option>`);
+
+    const result = await Swal.fire({
+        title: isNew ? '🛎️ New Order — Confirm to Customer' : 'Send Order Confirmation',
+        html: `
+            <div style="text-align:left;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                    <span class="confirm-badge ${alreadySent ? 'confirm-sent' : 'confirm-pending'}">
+                        <i class="fa-solid ${alreadySent ? 'fa-circle-check' : 'fa-clock'}"></i>
+                        ${alreadySent ? 'Previously confirmed' : 'Confirmation pending'}
+                    </span>
+                    ${chatId
+                        ? `<span class="confirm-channel-pill"><i class="fa-brands fa-telegram"></i> Telegram linked</span>`
+                        : customerPhone
+                            ? `<span class="confirm-channel-pill" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0;"><i class="fa-brands fa-whatsapp"></i> WhatsApp ready</span>`
+                            : `<span class="confirm-channel-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> No phone number</span>`}
+                </div>
+                <p style="font-size:12.5px; color:#64748b; margin-bottom:8px; line-height:1.5;">
+                    Customer: <strong style="color:#0f172a;">${esc(customerName)}</strong>
+                    ${customerPhone ? ` • <strong style="color:#0f172a;">+91 ${esc(customerPhone.length === 10 ? customerPhone : customerPhone.slice(-10))}</strong>` : ''}
+                </p>
+                <select id="orderConfirmChannel" class="swal2-select">
+                    ${channelOptions.join('')}
+                </select>
+                <label style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.4px;">Confirmation Message (editable)</label>
+                <textarea id="orderConfirmMessage" class="swal2-textarea" style="width:100%; min-height:230px; margin:6px 0 0 0; font-size:12.5px; line-height:1.55; text-align:left;">${esc(defaultMessage)}</textarea>
+                <p style="font-size:11px; color:#94a3b8; margin-top:8px; line-height:1.45;">
+                    Telegram messages are sent instantly by the bot. WhatsApp opens the customer's chat with this message pre-filled — press Send inside WhatsApp.
+                </p>
+            </div>`,
+        width: 560,
+        showCancelButton: true,
+        confirmButtonText: 'Send Confirmation',
+        confirmButtonColor: '#2563eb',
+        cancelButtonText: 'Cancel',
+        focusConfirm: false,
+        customClass: { popup: 'custom-verify-modal' },
+        preConfirm: () => {
+            const channel = document.getElementById('orderConfirmChannel').value;
+            const text = document.getElementById('orderConfirmMessage').value.trim();
+            if (!text) {
+                Swal.showValidationMessage('Confirmation message cannot be empty.');
+                return false;
+            }
+            return { channel, text };
+        }
+    });
+
+    orderConfirmModalOpen = false;
+    if (!result.isConfirmed || !result.value) return;
+
+    const { channel, text } = result.value;
+
+    if (channel === 'telegram') {
+        if (!chatId) {
+            Swal.fire('Telegram Not Linked', 'This customer has not linked Telegram yet. Use WhatsApp or copy the message instead.', 'warning');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Sending via Telegram...',
+            text: `Delivering order confirmation to ${customerName}...`,
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        try {
+            const res = await window.callTelegramApi(chatId, text, { parseMode: null });
+            if (res.ok) {
+                await markOrderConfirmation(path, 'Telegram', text);
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: `Order confirmation sent to ${customerName} on Telegram!`,
+                    showConfirmButton: false,
+                    timer: 2600
+                });
+            } else {
+                Swal.fire('Telegram Error', (res.data && res.data.description) || 'Could not send the confirmation message.', 'error');
+            }
+        } catch (err) {
+            console.error('Order confirmation Telegram error:', err);
+            Swal.fire('Request Error', err.message || 'Network error while sending Telegram message.', 'error');
+        }
+        return;
+    }
+
+    if (channel === 'whatsapp') {
+        if (!customerPhone) {
+            Swal.fire('No Phone Number', 'This order has no customer phone number saved.', 'warning');
+            return;
+        }
+        const waNumber = toWhatsAppNumber(customerPhone);
+        const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+        const opened = window.open(waUrl, '_blank');
+        await markOrderConfirmation(path, 'WhatsApp', text);
+        if (!opened) {
+            Swal.fire('Popup Blocked', 'Please allow popups for this page, or choose "Copy message" and send it manually.', 'warning');
+            return;
+        }
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'WhatsApp opened with confirmation ready — press Send in WhatsApp.',
+            showConfirmButton: false,
+            timer: 3200
+        });
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(text);
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Confirmation message copied!',
+            showConfirmButton: false,
+            timer: 1800
+        });
+    } catch (err) {
+        Swal.fire('Copy Failed', 'Could not copy automatically. Please select the message and copy it manually.', 'warning');
+    }
+};
+
+const orderConfirmInFlight = new Set();
+
+async function autoSendOrderConfirmation(path, opts = {}) {
+    const order = globalOrdersCache[path];
+    if (!order || order.confirmationSent === true) return;
+    if (orderConfirmInFlight.has(path)) return;
+    orderConfirmInFlight.add(path);
+
+    try {
+        const customerName = order.customerName || 'customer';
+        let chatId = findCustomerTelegramChatId(order, path);
+        if (!chatId) chatId = await lookupTelegramChatIdByPhone(getOrderCustomerPhone(order, path));
+
+        if (chatId) {
+            const message = buildOrderConfirmationMessage(order, path);
+            try {
+                const res = await window.callTelegramApi(chatId, message, { parseMode: null });
+                if (res.ok) {
+                    await markOrderConfirmation(path, 'Telegram', message);
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: `Order confirmation auto-sent to ${customerName} on Telegram!`,
+                        showConfirmButton: false,
+                        timer: 2800
+                    });
+                    return;
+                }
+                console.warn('Telegram auto confirmation failed:', res.data);
+            } catch (err) {
+                console.error('Telegram auto confirmation error:', err);
+            }
+        }
+
+        if (opts.skipPrompt) return;
+
+        // Not linked on Telegram (or Telegram failed): prompt admin with a WhatsApp-ready message.
+        setTimeout(() => {
+            const freshOrder = globalOrdersCache[path];
+            if (freshOrder && freshOrder.confirmationSent !== true && !Swal.isVisible()) {
+                window.openOrderConfirmationModal(path, true);
+            }
+        }, 900);
+    } finally {
+        orderConfirmInFlight.delete(path);
+    }
+}
+
 window.saveProduct = async () => {
     const saveBtn = document.getElementById('saveBtn');
     const key = document.getElementById('editKey').value;
@@ -2454,7 +3045,7 @@ function updateEarningsChart(dailyEarningsMap) {
    TELEGRAM BOT API SENDER ENGINE (FREE, NO TEMPLATE APPROVAL)
    Docs: https://core.telegram.org/bots/api#sendmessage
 ======================================================== */
-window.callTelegramApi = async (chatId, text) => {
+window.callTelegramApi = async (chatId, text, options = {}) => {
     if (!chatId) {
         throw new Error("Missing recipient Telegram Chat ID");
     }
@@ -2462,15 +3053,20 @@ window.callTelegramApi = async (chatId, text) => {
         throw new Error("Telegram Bot Token is not configured yet. Get one for free from @BotFather.");
     }
 
+    const payload = {
+        chat_id: chatId,
+        text: text,
+        disable_web_page_preview: options.disablePreview === true
+    };
+    // Offers use Telegram Markdown formatting; order confirmations pass { parseMode: null } to send clean plain text.
+    if (options.parseMode !== null) {
+        payload.parse_mode = options.parseMode || "Markdown";
+    }
+
     const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            chat_id: chatId,
-            text: text,
-            parse_mode: "Markdown",
-            disable_web_page_preview: false
-        })
+        body: JSON.stringify(payload)
     });
 
     const data = await res.json();
@@ -2829,6 +3425,8 @@ window.quickSendOfferToUser = (userName, chatId) => {
 
 /* --- New order detection & notification --- */
 let ordersFirstLoadDone = false;
+let knownOrderPaths = new Set();
+let knownOrderPathsReady = false;
 let lastKnownOrderCount = 0;
 let unreadOrdersCount = 0;
 let notifSound = null;
@@ -2975,7 +3573,13 @@ onValue(ref(db, 'orders'), snap => {
         updateEarningsChart({});
         if (list) list.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:30px;">No orders recorded yet.</td></tr>`;
         if (returnContainer) returnContainer.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">No return or refund requests.</p>`;
+        const sentEl0 = document.getElementById('confirmSentCount');
+        const pendingEl0 = document.getElementById('confirmPendingCount');
+        if (sentEl0) sentEl0.innerText = '0';
+        if (pendingEl0) pendingEl0.innerText = '0';
         ordersFirstLoadDone = true;
+        knownOrderPaths = new Set();
+        knownOrderPathsReady = true;
         lastKnownOrderCount = 0;
         return;
     }
@@ -3036,6 +3640,22 @@ onValue(ref(db, 'orders'), snap => {
         returnContainer.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">No return or refund requests at the moment.</p>`;
     }
 
+    // Order Confirmation Center counters
+    const sentConfirmCount = Object.values(globalOrdersCache).filter(ord => ord && ord.confirmationSent === true).length;
+    const confirmSentEl = document.getElementById('confirmSentCount');
+    const confirmPendingEl = document.getElementById('confirmPendingCount');
+    if (confirmSentEl) confirmSentEl.innerText = sentConfirmCount;
+    if (confirmPendingEl) confirmPendingEl.innerText = Math.max(0, totalOrderCount - sentConfirmCount);
+
+    // Work out which orders are genuinely new: unseen path + created after this panel opened.
+    // The creation-time check prevents cached/previous orders from being auto-messaged on reload.
+    const currentPaths = Object.keys(globalOrdersCache);
+    const newOrderPaths = knownOrderPathsReady
+        ? currentPaths.filter(p => !knownOrderPaths.has(p) && getOrderCreatedMs(globalOrdersCache[p]) >= (ADMIN_PANEL_OPENED_AT - 30000))
+        : [];
+    knownOrderPaths = new Set(currentPaths);
+    knownOrderPathsReady = true;
+
     if (!ordersFirstLoadDone) {
         ordersFirstLoadDone = true;
         lastKnownOrderCount = totalOrderCount;
@@ -3046,6 +3666,17 @@ onValue(ref(db, 'orders'), snap => {
     } else {
         lastKnownOrderCount = totalOrderCount;
     }
+
+    // Auto-send confirmations for freshly arrived orders. Telegram-linked customers receive
+    // the message instantly; unlinked customers open the WhatsApp-ready confirmation dialog.
+    if (newOrderPaths.length > 0) {
+        const newestNewPath = newOrderPaths[newOrderPaths.length - 1];
+        newOrderPaths.forEach((p, idx) => {
+            const ord = globalOrdersCache[p];
+            if (!ord || ord.confirmationSent === true) return;
+            autoSendOrderConfirmation(p, { skipPrompt: newOrderPaths.length > 1 && p !== newestNewPath });
+        });
+    }
 });
 
 function renderOrderRow(container, o, path) {
@@ -3055,6 +3686,9 @@ function renderOrderRow(container, o, path) {
     const fullOrderId = o.orderId || path.split('/').pop();
     const userPhone = o.phone || o.mobile || o.customerPhone || o.parentPhone || 'N/A';
     const cleanPhone = String(userPhone).replace(/[^0-9]/g, '');
+    const confirmSent = o.confirmationSent === true;
+    const confirmChannel = String(o.confirmationChannel || '');
+    const confirmChannelIcon = confirmChannel.toLowerCase().includes('whatsapp') ? 'fa-brands fa-whatsapp' : 'fa-brands fa-telegram';
 
     container.innerHTML += `
     <tr>
@@ -3071,12 +3705,19 @@ function renderOrderRow(container, o, path) {
             <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
                 <span class="status-badge status-${statusClass}">${currentStatus}</span>
                 <span class="pay-badge pay-${payStatus}">${payStatus}</span>
+                <span class="confirm-badge ${confirmSent ? 'confirm-sent' : 'confirm-pending'}">
+                    <i class="${confirmSent ? confirmChannelIcon : 'fa-solid fa-clock'}"></i>
+                    ${confirmSent ? 'Message Sent' : 'Not Confirmed'}
+                </span>
             </div>
         </td>
         <td>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <button style="background:var(--primary); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;" onclick="viewFullOrderDetails('${path}')">
                     <i class="fa fa-eye"></i> Details
+                </button>
+                <button class="btn-table-confirm ${confirmSent ? 'is-sent' : ''}" onclick="openOrderConfirmationModal('${path}')" title="${confirmSent ? 'Resend order confirmation message' : 'Send order confirmation message'}">
+                    <i class="fa-solid ${confirmSent ? 'fa-rotate' : 'fa-paper-plane'}"></i> ${confirmSent ? 'Resend' : 'Confirm'}
                 </button>
                 ${cleanPhone ? `
                 <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hello ${o.customerName || ''}, regarding your CartPrime Order #${fullOrderId}: `)}" target="_blank" class="btn-table-wa" title="WhatsApp Customer">
@@ -3198,6 +3839,20 @@ window.viewFullOrderDetails = (path) => {
             ` : ''}
         </div>
 
+        <div class="order-detail-section" style="background:${o.confirmationSent === true ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${o.confirmationSent === true ? '#bbf7d0' : '#fde68a'};">
+            <div class="order-detail-title" style="color:${o.confirmationSent === true ? '#15803d' : '#b45309'};">
+                <i class="fa-solid fa-paper-plane"></i> Customer Confirmation Message
+            </div>
+            <p style="font-size:12.5px; color:#475569; line-height:1.55; margin-bottom:10px;">
+                ${o.confirmationSent === true
+                    ? `Confirmation sent via <strong>${o.confirmationChannel || 'message'}</strong>${o.confirmationSentAt ? ` on ${new Date(o.confirmationSentAt).toLocaleString('en-IN')}` : ''}.`
+                    : 'No confirmation message has been sent to this customer yet. Send it on Telegram automatically or open WhatsApp with the message ready.'}
+            </p>
+            <button class="btn-table-confirm ${o.confirmationSent === true ? 'is-sent' : ''}" style="width:100%; justify-content:center; padding:10px 14px;" onclick="Swal.close(); setTimeout(() => openOrderConfirmationModal('${path}'), 220);">
+                <i class="fa-solid ${o.confirmationSent === true ? 'fa-rotate' : 'fa-paper-plane'}"></i> ${o.confirmationSent === true ? 'Resend Confirmation Message' : 'Send Confirmation Message'}
+            </button>
+        </div>
+
         <div class="order-detail-section" style="background:#fff; border:1px solid var(--border);">
             <div class="order-detail-title" style="color:var(--primary);"><i class="fa fa-sliders"></i> Update Order Status</div>
             <div class="order-actions-btn" style="margin-top:8px;">
@@ -3299,8 +3954,19 @@ window.verifyPayment = (path, status) => {
     }
     update(ref(db, 'orders/' + path), updateData).then(() => {
         Swal.close();
-        Swal.fire('Updated', `Payment marked as ${status}`, 'success');
-    });
+        Swal.fire('Updated', `Payment marked as ${status}`, 'success').then(() => {
+            if (status === 'Paid') {
+                const cached = globalOrdersCache[path];
+                if (cached) {
+                    cached.paymentStatus = 'Paid';
+                    cached.status = 'Confirmed';
+                }
+                // Confirming payment confirms the order — send the confirmation message
+                // automatically on Telegram, or open the WhatsApp-ready prompt.
+                setTimeout(() => autoSendOrderConfirmation(path), 350);
+            }
+        });
+    }).catch(err => Swal.fire('Error', 'Failed to update payment: ' + err.message, 'error'));
 };
 
 window.updateStatus = async (path, s) => {
