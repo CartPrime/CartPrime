@@ -395,6 +395,30 @@
         .swal-input-field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border-color); margin-top: 8px; font-size: 0.85rem; font-weight: 600; outline: none; background: #f8fafc; transition: all 0.2s; }
         .swal-input-field:focus { border-color: var(--accent); background: var(--white); box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
 
+        /* Return Request Form */
+        .return-form-scroll { max-height: 62vh; overflow-y: auto; overflow-x: hidden; text-align: left; padding: 2px 4px 2px 1px; margin: -2px -4px -2px -1px; }
+        .return-sec-label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--text-main); text-align: left; margin: 0 0 6px; }
+        .return-sec-label .req-star { color: #ef4444; margin-left: 2px; }
+        .return-sec-label .opt-tag { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
+        .return-reason-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+        .return-reason-option { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 0.79rem; cursor: pointer; background: #f8fafc; padding: 8px 11px; border-radius: 10px; border: 1.5px solid var(--border-color); transition: all 0.2s; color: var(--text-main); }
+        .return-reason-option:hover { background: #fff7e6; border-color: #fde3a7; }
+        .return-reason-option input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+        .return-reason-option i { color: var(--accent); font-size: 0.8rem; width: 16px; text-align: center; flex-shrink: 0; }
+        .return-reason-option.selected { background: #fff7e6; border-color: var(--accent); }
+        .return-divider { border: none; border-top: 1px dashed var(--border-color); margin: 14px 0 12px; }
+        .return-upload-box { display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; padding: 12px 10px; border-radius: 12px; border: 1.5px dashed #cbd5e1; background: #f8fafc; cursor: pointer; font-size: 0.79rem; font-weight: 800; color: var(--text-main); transition: all 0.2s; margin-top: 2px; }
+        .return-upload-box:hover { background: #fff7e6; border-color: var(--accent); }
+        .return-upload-box i { color: var(--accent-dark); font-size: 1rem; }
+        .return-upload-box small { display: block; font-size: 0.66rem; font-weight: 600; color: var(--text-muted); margin-top: 1px; }
+        .return-image-preview-wrap { position: relative; margin-top: 10px; display: none; }
+        .return-image-preview-wrap img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--border-color); display: block; background: #f8fafc; }
+        .return-image-remove { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.75); color: #fff; cursor: pointer; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; }
+        .return-image-remove:hover { background: #ef4444; }
+        .return-image-status { font-size: 0.7rem; font-weight: 700; margin: 6px 0 0; line-height: 1.4; min-height: 0; word-break: break-word; }
+        .return-image-status.err { color: #ef4444; }
+        .return-image-status.ok { color: #16a34a; }
+
         /* Return Verification (OTP) Step */
         .otp-input { text-align: center; letter-spacing: 8px; text-indent: 8px; font-size: 1.25rem !important; font-weight: 800 !important; padding: 12px 10px !important; }
         .otp-input::placeholder { letter-spacing: 4px; text-indent: 0; font-weight: 700; color: #94a3b8; }
@@ -829,9 +853,87 @@
         }
     }
 
+    // ---- Return request helpers: reason options + optional product photo ----
+    const RETURN_REASON_OPTIONS = [
+        { value: 'Size Issue', label: 'Size Issue (Too small / Too big)', icon: 'fa-ruler-horizontal' },
+        { value: 'Damaged Product', label: 'Damaged / Broken product', icon: 'fa-cube' },
+        { value: 'Wrong Item Received', label: 'Wrong item delivered', icon: 'fa-box-open' },
+        { value: 'Quality Issue', label: 'Quality issue / Not as described', icon: 'fa-medal' },
+        { value: 'Missing Item or Part', label: 'Missing item or parts', icon: 'fa-boxes-stacked' },
+        { value: 'Other', label: 'Other (type your reason)', icon: 'fa-pen-to-square' }
+    ];
+
+    const RETURN_IMG_UPLOAD_KEY = 'e36981daea3ee446f2be8344ced85ce1';
+
+    // Reads + compresses the selected photo into a JPEG data URL (max 1000px, ~150KB).
+    function prepareReturnImageDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) { reject(new Error('No image selected.')); return; }
+            if (!/^image\//i.test(file.type || '')) { reject(new Error('Please select a valid image file.')); return; }
+            if (file.size > 8 * 1024 * 1024) { reject(new Error('Image is too large. Please choose a photo under 8 MB.')); return; }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read the selected image.'));
+            reader.onload = () => {
+                const rawDataUrl = String(reader.result || '');
+                if (!rawDataUrl) { reject(new Error('Could not read the selected image.')); return; }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const maxSide = 1000;
+                        const w = img.naturalWidth || img.width || 1;
+                        const h = img.naturalHeight || img.height || 1;
+                        const scale = Math.min(1, maxSide / Math.max(w, h));
+                        const cw = Math.max(1, Math.round(w * scale));
+                        const ch = Math.max(1, Math.round(h * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = cw;
+                        canvas.height = ch;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, cw, ch);
+                        ctx.drawImage(img, 0, 0, cw, ch);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                        resolve(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+                    } catch (e) {
+                        resolve(rawDataUrl);
+                    }
+                };
+                img.onerror = () => reject(new Error('Selected file is not a readable image.'));
+                img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Uploads the prepared data URL to ImgBB; falls back to the compressed data URL
+    // (kept small so the return request is never blocked by a hosting failure).
+    async function uploadReturnImage(dataUrl) {
+        try {
+            const base64 = String(dataUrl || '').split(',')[1];
+            if (!base64) return dataUrl;
+            const formData = new FormData();
+            formData.append('image', base64);
+            const res = await fetch(`https://api.imgbb.com/1/upload?key=${RETURN_IMG_UPLOAD_KEY}`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            if (data && data.success && data.data) {
+                const url = data.data.display_url || data.data.url;
+                if (url) return url;
+            }
+        } catch (err) {
+            console.warn('Return image upload failed, using embedded compressed image instead:', err);
+        }
+        return dataUrl;
+    }
+
     async function finalizeReturnRequest(order, payload, verification) {
         const updates = {
             status: 'Return Requested',
+            returnReason: payload.reason || '',
+            returnReasonDetails: payload.reasonDetails || '',
+            returnProductImage: payload.imageUrl || '',
             refundMethod: payload.method,
             refundDetails: payload.details,
             refundEmail: payload.email,
@@ -1616,27 +1718,64 @@
         const phone = order.userPhone || '';
         const otpEnabled = isReturnOtpConfigured();
 
+        let selectedReturnFile = null;
+        let previewObjectUrl = null;
+
+        const reasonOptionsHtml = RETURN_REASON_OPTIONS.map(opt => `
+            <label class="return-reason-option" data-reason-value="${escapeHtml(opt.value)}">
+                <input type="radio" name="returnReason" value="${escapeHtml(opt.value)}">
+                <i class="fa-solid ${opt.icon}"></i>
+                <span>${escapeHtml(opt.label)}</span>
+            </label>`).join('');
+
         try {
             const formResult = await Swal.fire({
-                title: 'Select Refund Option',
+                title: 'Return / Refund Request',
                 html: `
-                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Where would you like to receive your refund?</p>
-                    <div class="swal-radio-group">
-                        <label class="swal-radio-option">
-                            <input type="radio" name="refundMethod" value="Mobile Number" checked>
-                            <span><i class="fa-solid fa-mobile-screen" style="color:var(--accent);"></i> UPI Mobile (GPay / PhonePe)</span>
-                        </label>
-                        <label class="swal-radio-option">
-                            <input type="radio" name="refundMethod" value="UPI ID">
-                            <span><i class="fa-solid fa-building-columns" style="color:var(--accent);"></i> Active UPI ID</span>
-                        </label>
-                    </div>
-                    <input type="text" id="refundDetailsInput" class="swal-input-field" placeholder="Enter 10-digit Mobile Number" value="${escapeHtml(phone)}">
-                    
-                    <div style="margin-top: 12px; text-align: left;">
-                        <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-main);">Email Address ${otpEnabled ? 'for Verification Code' : 'for Confirmation'}</label>
-                        <input type="email" id="refundEmailInput" class="swal-input-field" placeholder="e.g. yourname@gmail.com" autocomplete="email">
-                        ${otpEnabled ? '<p style="font-size:0.7rem; color:var(--text-muted); font-weight:600; margin:6px 0 0; line-height:1.45;">A 6-digit verification code will be sent to this email. Please check Spam/Promotions too.</p>' : ''}
+                    <div class="return-form-scroll">
+                        <label class="return-sec-label">Reason for return<span class="req-star">*</span></label>
+                        <div class="return-reason-list" id="returnReasonList">
+                            ${reasonOptionsHtml}
+                        </div>
+                        <div id="returnOtherWrap" style="display:none; margin-top:8px;">
+                            <textarea id="returnOtherReasonInput" class="swal-input-field" rows="2" maxlength="200" placeholder="Type your reason here... (e.g. color different from photo)" style="margin-top:0; resize:vertical;"></textarea>
+                        </div>
+
+                        <div id="returnImageWrap" style="margin-top:12px;">
+                            <label class="return-sec-label">Product photo <span class="opt-tag">(Optional)</span></label>
+                            <label class="return-upload-box" for="returnImageInput">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Attach product photo<small>Helps us verify faster • JPG / PNG</small></span>
+                            </label>
+                            <input type="file" id="returnImageInput" accept="image/*" style="display:none;">
+                            <div class="return-image-preview-wrap" id="returnImagePreviewWrap">
+                                <img id="returnImagePreview" alt="Selected product photo">
+                                <button type="button" class="return-image-remove" id="returnImageRemoveBtn" aria-label="Remove photo"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <p class="return-image-status" id="returnImageStatus"></p>
+                        </div>
+
+                        <hr class="return-divider">
+
+                        <label class="return-sec-label">Refund option<span class="req-star">*</span></label>
+                        <p style="font-size:0.76rem; color:var(--text-muted); font-weight:600; margin:0 0 6px;">Where would you like to receive your refund?</p>
+                        <div class="swal-radio-group" style="margin-top:0;">
+                            <label class="swal-radio-option">
+                                <input type="radio" name="refundMethod" value="Mobile Number" checked>
+                                <span><i class="fa-solid fa-mobile-screen" style="color:var(--accent);"></i> UPI Mobile (GPay / PhonePe)</span>
+                            </label>
+                            <label class="swal-radio-option">
+                                <input type="radio" name="refundMethod" value="UPI ID">
+                                <span><i class="fa-solid fa-building-columns" style="color:var(--accent);"></i> Active UPI ID</span>
+                            </label>
+                        </div>
+                        <input type="text" id="refundDetailsInput" class="swal-input-field" placeholder="Enter 10-digit Mobile Number" value="${escapeHtml(phone)}">
+
+                        <div style="margin-top: 12px; text-align: left;">
+                            <label class="return-sec-label">Email Address ${otpEnabled ? 'for Verification Code' : 'for Confirmation'}<span class="req-star">*</span></label>
+                            <input type="email" id="refundEmailInput" class="swal-input-field" placeholder="e.g. yourname@gmail.com" autocomplete="email" style="margin-top:0;">
+                            ${otpEnabled ? '<p style="font-size:0.7rem; color:var(--text-muted); font-weight:600; margin:6px 0 0; line-height:1.45;">A 6-digit verification code will be sent to this email. Please check Spam/Promotions too.</p>' : ''}
+                        </div>
                     </div>
                 `,
                 showCancelButton: true,
@@ -1656,8 +1795,101 @@
                             }
                         });
                     });
+
+                    // Return reason selection + "Other" free-text toggle
+                    const reasonRadios = document.querySelectorAll('input[name="returnReason"]');
+                    const otherWrap = document.getElementById('returnOtherWrap');
+                    const otherInput = document.getElementById('returnOtherReasonInput');
+                    reasonRadios.forEach(radio => {
+                        radio.addEventListener('change', () => {
+                            document.querySelectorAll('.return-reason-option').forEach(el => {
+                                el.classList.toggle('selected', !!el.querySelector('input:checked'));
+                            });
+                            const isOther = radio.value === 'Other';
+                            if (otherWrap) otherWrap.style.display = isOther ? 'block' : 'none';
+                            if (isOther && otherInput) {
+                                setTimeout(() => { try { otherInput.focus(); } catch (e) {} }, 50);
+                            } else if (otherInput) {
+                                otherInput.value = '';
+                            }
+                        });
+                    });
+
+                    // Optional product photo picker
+                    const fileInput = document.getElementById('returnImageInput');
+                    const previewWrap = document.getElementById('returnImagePreviewWrap');
+                    const previewImg = document.getElementById('returnImagePreview');
+                    const removeBtn = document.getElementById('returnImageRemoveBtn');
+                    const statusEl = document.getElementById('returnImageStatus');
+
+                    const setImageStatus = (text, type) => {
+                        if (!statusEl) return;
+                        statusEl.textContent = text || '';
+                        statusEl.className = 'return-image-status' + (type ? ' ' + type : '');
+                    };
+
+                    const clearSelectedImage = () => {
+                        selectedReturnFile = null;
+                        if (fileInput) fileInput.value = '';
+                        if (previewImg) previewImg.removeAttribute('src');
+                        if (previewWrap) previewWrap.style.display = 'none';
+                        if (previewObjectUrl) {
+                            try { URL.revokeObjectURL(previewObjectUrl); } catch (e) {}
+                            previewObjectUrl = null;
+                        }
+                    };
+
+                    if (fileInput) {
+                        fileInput.addEventListener('change', () => {
+                            const file = fileInput.files && fileInput.files[0];
+                            if (!file) { clearSelectedImage(); setImageStatus('', ''); return; }
+                            if (!/^image\//i.test(file.type || '')) {
+                                clearSelectedImage();
+                                setImageStatus('Please select a valid image file (JPG / PNG).', 'err');
+                                return;
+                            }
+                            if (file.size > 8 * 1024 * 1024) {
+                                clearSelectedImage();
+                                setImageStatus('Image is too large. Please choose a photo under 8 MB.', 'err');
+                                return;
+                            }
+                            selectedReturnFile = file;
+                            if (previewObjectUrl) { try { URL.revokeObjectURL(previewObjectUrl); } catch (e) {} }
+                            previewObjectUrl = URL.createObjectURL(file);
+                            if (previewImg) previewImg.src = previewObjectUrl;
+                            if (previewWrap) previewWrap.style.display = 'block';
+                            setImageStatus('Photo attached: ' + (file.name || 'product photo'), 'ok');
+                        });
+                    }
+
+                    if (removeBtn) {
+                        removeBtn.addEventListener('click', () => {
+                            clearSelectedImage();
+                            setImageStatus('', '');
+                        });
+                    }
                 },
-                preConfirm: () => {
+                willClose: () => {
+                    if (previewObjectUrl) {
+                        try { URL.revokeObjectURL(previewObjectUrl); } catch (e) {}
+                        previewObjectUrl = null;
+                    }
+                },
+                preConfirm: async () => {
+                    const selectedReason = document.querySelector('input[name="returnReason"]:checked');
+                    if (!selectedReason) {
+                        Swal.showValidationMessage('Please select a reason for return.');
+                        return false;
+                    }
+                    const reasonValue = selectedReason.value;
+                    const otherInput = document.getElementById('returnOtherReasonInput');
+                    const otherValue = otherInput ? otherInput.value.trim() : '';
+                    if (reasonValue === 'Other' && !otherValue) {
+                        Swal.showValidationMessage('Please type your return reason.');
+                        if (otherInput) { try { otherInput.focus(); } catch (e) {} }
+                        return false;
+                    }
+
                     const selectedRadio = document.querySelector('input[name="refundMethod"]:checked');
                     const selectedMethod = selectedRadio ? selectedRadio.value : 'Mobile Number';
                     const detailsValue = document.getElementById('refundDetailsInput').value.trim();
@@ -1676,8 +1908,26 @@
                         Swal.showValidationMessage(`Please enter a valid Email ID`);
                         return false;
                     }
-                    
-                    return { method: selectedMethod, details: detailsValue, email: emailValue };
+
+                    let imageUrl = '';
+                    if (selectedReturnFile) {
+                        try {
+                            const prepared = await prepareReturnImageDataUrl(selectedReturnFile);
+                            imageUrl = await uploadReturnImage(prepared);
+                        } catch (imgErr) {
+                            Swal.showValidationMessage(imgErr && imgErr.message ? imgErr.message : 'Could not process the selected photo. Please remove it and try again.');
+                            return false;
+                        }
+                    }
+
+                    return {
+                        method: selectedMethod,
+                        details: detailsValue,
+                        email: emailValue,
+                        reason: reasonValue,
+                        reasonDetails: reasonValue === 'Other' ? otherValue.slice(0, 200) : '',
+                        imageUrl: imageUrl
+                    };
                 }
             });
 
