@@ -4255,19 +4255,22 @@ function renderReturnCard(container, o, path) {
     const returnImg = resolveOrderImage(o);
     const firstReturnItem = getOrderItemsArray(o)[0] || {};
     const returnTitle = o.productName || firstReturnItem.name || firstReturnItem.title || 'Product';
+    const returnReason = String(o.returnReason || '').trim();
+    const returnReasonDetails = String(o.returnReasonDetails || o.returnReasonOther || '').trim();
+    const returnProofImg = resolveProofUrl(o.returnProductImage || o.returnImage || o.returnPhoto || '');
     
     container.innerHTML += `
     <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <div>
-                <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted);">REF #${fullOrderId}</span>
-                <h4 style="font-size: 0.95rem; color: var(--text-main); margin-top: 2px;">Customer: ${o.customerName || 'N/A'}</h4>
-                <p style="font-size: 0.8rem; color: #2563eb; margin: 2px 0 0 0; font-weight: 600;">
-                    <i class="fa fa-envelope"></i> ${userEmail}
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted);">REF #${esc(fullOrderId)}</span>
+                <h4 style="font-size: 0.95rem; color: var(--text-main); margin-top: 2px;">Customer: ${esc(o.customerName || 'N/A')}</h4>
+                <p style="font-size: 0.8rem; color: #2563eb; margin: 2px 0 0 0; font-weight: 600; word-break: break-word;">
+                    <i class="fa fa-envelope"></i> ${esc(userEmail)}
                 </p>
             </div>
             <span style="font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: ${currentStatus === 'Returned' ? '#dcfce7' : '#fee2e2'}; color: ${currentStatus === 'Returned' ? '#166534' : '#991b1b'}; text-transform: uppercase;">
-                ${currentStatus}
+                ${esc(currentStatus)}
             </span>
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
@@ -4275,18 +4278,35 @@ function renderReturnCard(container, o, path) {
             <div style="min-width:0;"><p style="font-size:13.5px; font-weight:700; word-break:break-word;">${esc(returnTitle)}</p></div>
         </div>
         <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
+            <p style="font-weight: 700; color: #b45309; margin-bottom: 6px;"><i class="fa-solid fa-circle-exclamation"></i> RETURN REASON</p>
+            <p style="font-weight: 700; color: #0f172a; line-height: 1.4;">${esc(returnReason || 'Not specified')}</p>
+            ${returnReasonDetails ? `
+                <p style="margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: 6px; color: #334155; font-weight: 600; line-height: 1.5; white-space: pre-line;">${esc(returnReasonDetails)}</p>
+            ` : ''}
+        </div>
+        ${returnProofImg ? `
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
+            <p style="font-weight: 700; color: #2563eb; margin-bottom: 8px;"><i class="fa-solid fa-camera"></i> PRODUCT PHOTO (CUSTOMER UPLOADED)</p>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <img ${imgFallbackAttrs(returnProofImg)} style="width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; background: #f8fafc;" alt="Customer return product photo" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnProofImg)}'))">
+                <button type="button" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnProofImg)}'))" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa fa-image"></i> View Full Photo
+                </button>
+            </div>
+        </div>` : ''}
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
             <p style="font-weight: 700; color: #ef4444; margin-bottom: 6px;"><i class="fa-solid fa-money-bill-transfer"></i> REFUND DETAILS</p>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
                 <span style="color:var(--text-muted);">Amount to Refund:</span>
-                <span style="font-weight: 800; color:#10b981;">₹${o.price || '0'}</span>
+                <span style="font-weight: 800; color:#10b981;">₹${esc(o.price || '0')}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
                 <span style="color:var(--text-muted);">Method:</span>
-                <span style="font-weight: 600;">${refundMethod}</span>
+                <span style="font-weight: 600; text-align: right;">${esc(refundMethod)}</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; gap: 8px;">
                 <span style="color:var(--text-muted);">Payee UPI/Account:</span>
-                <span style="font-weight: 800; font-family: monospace; color:#0f172a;">${refundDetails}</span>
+                <span style="font-weight: 800; font-family: monospace; color:#0f172a; word-break: break-all; text-align: right;">${esc(refundDetails)}</span>
             </div>
         </div>
         <div style="display: flex; gap: 8px; margin-top: 4px;">
