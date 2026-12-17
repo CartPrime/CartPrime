@@ -367,7 +367,7 @@ details.acc[open] summary { border-bottom: 1px solid var(--line); }
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getDatabase, ref, get, child, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+import { getDatabase, ref, get, child, set, increment } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDVDcAN5I6Duwb0f5nAIh1sThdK6ELGDGc",
@@ -459,14 +459,66 @@ function hideLoader() {
     setTimeout(() => loader.remove(), 350);
 }
 
+/* View count: each user is counted only ONCE per product (no repeated DB reads/writes). */
+const VIEWED_PRODUCTS_KEY = 'cartprime_counted_views';
+
+function getCountedViews() {
+    try {
+        const raw = localStorage.getItem(VIEWED_PRODUCTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function hasCountedView(viewKey) {
+    return !!getCountedViews()[viewKey];
+}
+
+function markViewCounted(viewKey) {
+    try {
+        const viewed = getCountedViews();
+        viewed[viewKey] = Date.now();
+        // Keep localStorage small: retain the most recent 300 products.
+        const keys = Object.keys(viewed);
+        if (keys.length > 300) {
+            keys.sort((a, b) => viewed[a] - viewed[b])
+                .slice(0, keys.length - 300)
+                .forEach(k => delete viewed[k]);
+        }
+        localStorage.setItem(VIEWED_PRODUCTS_KEY, JSON.stringify(viewed));
+    } catch (e) {}
+}
+
+function unmarkViewCounted(viewKey) {
+    try {
+        const viewed = getCountedViews();
+        delete viewed[viewKey];
+        localStorage.setItem(VIEWED_PRODUCTS_KEY, JSON.stringify(viewed));
+    } catch (e) {}
+}
+
 function track6SecView(pathPrefix) {
     if (!pathPrefix) return;
+
+    // One count per user per product. Repeated visits/reloads do nothing.
+    const viewKey = `${currentActiveUserId}::${pathPrefix}`;
+    if (hasCountedView(viewKey)) return;
+
     setTimeout(() => {
+        // Re-check: another tab of the same user may have counted already.
+        if (hasCountedView(viewKey)) return;
+
+        // Reserve locally BEFORE the write so rapid reloads/tabs cannot double count.
+        markViewCounted(viewKey);
+
+        // Atomic increment — no database read needed.
         const viewRef = ref(db, `${pathPrefix}/views`);
-        get(viewRef).then((snapshot) => {
-            const currentViews = snapshot.exists() ? snapshot.val() : 0;
-            set(viewRef, currentViews + 1);
-        }).catch(err => console.error("View count update failed:", err));
+        set(viewRef, increment(1)).catch(err => {
+            console.error("View count update failed:", err);
+            unmarkViewCounted(viewKey); // allow retry on a future visit
+        });
     }, 6000);
 }
 
