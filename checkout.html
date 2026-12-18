@@ -879,6 +879,35 @@
             return parseFloat(priceStr.toString().replace(/[^0-9.]/g, '')) || 0;
         };
 
+        // Finds the size the customer picked, whatever field name the product/cart page used
+        const sizeToText = (v) => {
+            if (Array.isArray(v)) return v.map(sizeToText).filter(Boolean).join(', ');
+            if (v && typeof v === 'object') {
+                if (/size/i.test(String(v.name ?? v.key ?? v.type ?? '')) && (v.value ?? v.label) !== undefined) return sizeToText(v.value ?? v.label);
+                return sizeToText(v.size ?? v.selectedSize ?? v.label ?? v.value ?? v.name ?? '');
+            }
+            const t = String(v ?? '').trim();
+            return (t && t.toLowerCase() !== 'n/a' && t.toLowerCase() !== 'undefined' && t.toLowerCase() !== 'null') ? t : '';
+        };
+        const getSelectedSize = (obj) => {
+            if (!obj || typeof obj !== 'object') return '';
+            for (const k of ['size', 'selectedSize', 'selected_size', 'productSize', 'product_size', 'itemSize', 'sizeLabel', 'sizeName', 'chosenSize']) {
+                const t = sizeToText(obj[k]); if (t) return t;
+            }
+            for (const k of Object.keys(obj)) {
+                if (/size/i.test(k) && !/chart|guide|count|image|img|stock|available/i.test(k)) { const t = sizeToText(obj[k]); if (t) return t; }
+            }
+            for (const k of ['variant', 'variation', 'options', 'selectedOptions', 'attributes']) {
+                const v = obj[k]; if (!v) continue;
+                if (typeof v === 'object') {
+                    const arr = Array.isArray(v) ? v : [v];
+                    for (const e of arr) { const t = getSelectedSize(e) || (e && /size/i.test(String(e.name ?? e.key ?? '')) ? sizeToText(e.value) : ''); if (t) return t; }
+                } else if (k === 'variant' || k === 'variation') { const t = sizeToText(v); if (t) return t; }
+            }
+            const m = String(obj.productName || obj.name || obj.title || '').match(/\(?\s*Size\s*[:\-]\s*([^,()\]]+)/i);
+            return m ? m[1].trim() : '';
+        };
+
         const cleanPhone = (val) => val ? val.toString().replace(/\D/g, '').slice(-10) : "";
 
         // Address & Profile Auto-Fill Management
@@ -1160,6 +1189,7 @@
                         <img src="${imgSrc}" alt="Product" onerror="this.onerror=null;this.src='${fallbackImg}';">
                         <div style="flex: 1; min-width: 0;">
                             <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name || item.title || item.productName || 'Order Item'}</p>
+                            ${getSelectedSize(item) ? `<span style="display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:2px 8px;border-radius:7px;">Size: ${escapeHtml(getSelectedSize(item))}</span>` : ''}
                             <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${itemTotal.toLocaleString('en-IN')}</p>
                             <button type="button" onclick="goToProductPage('${prodUrl}')" class="prod-link-chip">View Product →</button>
                         </div>
@@ -1181,6 +1211,7 @@
                     <img src="${imgSrc}" alt="Product" onerror="this.onerror=null;this.src='${fallbackImg}';">
                     <div style="flex: 1; min-width: 0;">
                         <p style="font-weight:800;font-size:14px;color:#0f172a;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${orderInfo.productName || orderInfo.name || orderInfo.title || 'Order Item'}</p>
+                        ${getSelectedSize(orderInfo) ? `<span style="display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:2px 8px;border-radius:7px;">Size: ${escapeHtml(getSelectedSize(orderInfo))}</span>` : ''}
                         <p style="color:#0f172a;font-weight:800;font-size:14px;margin:4px 0 0;">₹${finalPriceToPay.toLocaleString('en-IN')}</p>
                         <button type="button" onclick="goToProductPage('${prodUrl}')" class="prod-link-chip">View Product →</button>
                     </div>
@@ -1251,12 +1282,42 @@
                 };
 
                 if (orderInfo.orderType === "Cart" && Array.isArray(orderInfo.items)) {
-                    finalOrder.items = orderInfo.items;
+                    // Every item keeps its own size + quantity in the database
+                    finalOrder.items = orderInfo.items.map(i => {
+                        const sz = getSelectedSize(i);
+                        return Object.assign({}, i, { size: sz || 'N/A', selectedSize: sz || 'N/A', quantity: parseInt(i.quantity) || 1 });
+                    });
                     finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
-                    finalOrder.productName = orderInfo.items.map(i => i.name || i.title || i.productName || 'Product').join(', ');
+                    finalOrder.productName = orderInfo.items.map(i => {
+                        const nm = i.name || i.title || i.productName || 'Product';
+                        const sz = getSelectedSize(i);
+                        return sz ? `${nm} (Size: ${sz})` : nm;
+                    }).join(', ');
+                    finalOrder.size = [...new Set(finalOrder.items.map(i => i.size).filter(s => s && s !== 'N/A'))].join(', ') || 'N/A';
+                    finalOrder.selectedSize = finalOrder.size;
                 } else {
-                    finalOrder.productName = orderInfo.productName || orderInfo.name || orderInfo.title || 'Product';
+                    const sz = getSelectedSize(orderInfo);
+                    const baseName = orderInfo.productName || orderInfo.name || orderInfo.title || 'Product';
+                    const qty = parseInt(orderInfo.quantity) || 1;
+                    finalOrder.productName = baseName;
                     finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
+                    finalOrder.size = sz || 'N/A';
+                    finalOrder.selectedSize = sz || 'N/A';
+                    finalOrder.quantity = qty;
+                    const pid = orderInfo.productId || orderInfo.id;
+                    if (pid) finalOrder.productId = pid;
+                    const img = orderInfo.productImage || orderInfo.image || (Array.isArray(orderInfo.images) ? orderInfo.images[0] : '');
+                    if (img) finalOrder.image = img;
+                    // items[] as well, so the admin panel shows size + qty + photo for single orders too
+                    finalOrder.items = [{
+                        id: pid || null,
+                        name: baseName,
+                        price: parsePrice(orderInfo.price || orderInfo.sellingPrice || orderInfo.offerPrice),
+                        quantity: qty,
+                        size: sz || 'N/A',
+                        selectedSize: sz || 'N/A',
+                        image: img || ''
+                    }];
                 }
 
                 const orderPath = (sellerPhone && sellerPhone !== "Admin")
