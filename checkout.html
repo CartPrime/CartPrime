@@ -386,6 +386,32 @@
         .radio-active-amber { background: #f59e0b; color: #0b0b0f; }
         .radio-active-green { background: #16a34a; color: #ffffff; }
         .radio-inactive { border: 2px solid #cbd5e1; background: #ffffff; color: transparent; }
+
+        /* CartPrime checkout refinements */
+        html { scroll-behavior: smooth; }
+        body { -webkit-font-smoothing: antialiased; }
+        .main-wrap { padding: 18px 16px 30px; gap: 14px; }
+        .prime-card { box-shadow: 0 8px 28px rgba(15,23,42,.055); }
+        .section-label { color: #334155; }
+        .prime-input { min-height: 46px; transition: border-color .18s, box-shadow .18s, background .18s; }
+        .prime-input::placeholder { color: #94a3b8; font-weight: 500; }
+        .prime-input:focus { border-color: #f59e0b; }
+        .save-addr-btn { min-height: 48px; box-shadow: 0 7px 16px rgba(217,119,6,.16); }
+        .prime-order-btn { min-height: 58px; position: relative; }
+        .prime-order-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+        .qty-btn:focus-visible, button:focus-visible, a:focus-visible {
+            outline: 3px solid rgba(245,158,11,.35); outline-offset: 2px;
+        }
+        .checkout-note { font-size: 11px; line-height: 1.5; color: #64748b; margin: 7px 2px 0; }
+        .trust-strip { gap: 6px; flex-wrap: wrap; }
+        @media (max-width: 380px) {
+            .trust-strip { font-size: 9px; padding: 10px 5px; }
+            .prime-card { padding: 13px; border-radius: 17px; }
+            .header-inner { padding: 10px 12px; }
+            .main-wrap { padding: 12px; }
+            .prime-order-btn { padding: 13px 14px; font-size: 13px; }
+        }
+
     </style>
 
     <!-- Safety timer so pageLoader never gets stuck -->
@@ -556,14 +582,42 @@
                         <label class="field-label">State *</label>
                         <select id="state" class="prime-input">
                             <option value="">Select State</option>
-                            <option value="Kerala">Kerala</option>
-                            <option value="Tamil Nadu">Tamil Nadu</option>
-                            <option value="Karnataka">Karnataka</option>
                             <option value="Andhra Pradesh">Andhra Pradesh</option>
-                            <option value="Telangana">Telangana</option>
+                            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                            <option value="Assam">Assam</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Chhattisgarh">Chhattisgarh</option>
+                            <option value="Goa">Goa</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Himachal Pradesh">Himachal Pradesh</option>
+                            <option value="Jharkhand">Jharkhand</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
                             <option value="Maharashtra">Maharashtra</option>
+                            <option value="Manipur">Manipur</option>
+                            <option value="Meghalaya">Meghalaya</option>
+                            <option value="Mizoram">Mizoram</option>
+                            <option value="Nagaland">Nagaland</option>
+                            <option value="Odisha">Odisha</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Sikkim">Sikkim</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Tripura">Tripura</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Uttarakhand">Uttarakhand</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                            <option value="Chandigarh">Chandigarh</option>
+                            <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
                             <option value="Delhi">Delhi</option>
-                            <option value="Other">Other</option>
+                            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                            <option value="Ladakh">Ladakh</option>
+                            <option value="Lakshadweep">Lakshadweep</option>
+                            <option value="Puducherry">Puducherry</option>
                         </select>
                     </div>
                     <div>
@@ -619,7 +673,7 @@
         <div class="money-safe-strip">
             <svg class="svg-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             <p style="font-size:12px;font-weight:600;color:#14532d;line-height:1.5;margin:0;" id="assuranceText">
-                Zero Advance Payment! <b>Your money stays safely in your pocket.</b> Inspect your parcel at delivery, pay only when 100% satisfied.
+                No advance payment required. <b>Pay in cash when your order is delivered.</b> Please follow the courier's delivery and inspection policy.
             </p>
         </div>
 
@@ -636,6 +690,7 @@
                 <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </div>
         </button>
+        <p class="checkout-note">By confirming, you agree that CartPrime may use your delivery details to process this order. Please check your phone number and address before placing the order.</p>
 
     </main>
 
@@ -824,6 +879,12 @@
             if (selectedAddressId) localStorage.setItem('cartPrime_selectedAddressId', selectedAddressId);
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
         function renderAddressCards() {
             const cardsContainer = document.getElementById('addressCardsList');
             const listView = document.getElementById('savedAddressesListView');
@@ -858,13 +919,13 @@
                             <div class="radio-circle ${isSelected ? 'radio-active-amber' : 'radio-inactive'}" style="width:20px;height:20px;">
                                 ${CHECK_SVG}
                             </div>
-                            <span style="font-weight:800;font-size:14px;color:#0f172a;">${addr.name}</span>
-                            <span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 10px;border-radius:999px;">${addr.phone}</span>
+                            <span style="font-weight:800;font-size:14px;color:#0f172a;">${escapeHtml(addr.name)}</span>
+                            <span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 10px;border-radius:999px;">${escapeHtml(addr.phone)}</span>
                         </div>
                         ${isSelected ? '<span style="background:#f59e0b;color:#0b0b0f;font-size:10px;font-weight:800;padding:2px 10px;border-radius:999px;">DELIVER HERE</span>' : ''}
                     </div>
                     <p style="font-size:12px;color:#475569;margin:8px 0 0;padding-left:30px;font-weight:500;">
-                        ${addr.house}${addr.area ? ', ' + addr.area : ''}, ${addr.city}, <b>${addr.state}</b> - <b>${addr.pin}</b>
+                        ${escapeHtml(addr.house)}${addr.area ? ', ' + escapeHtml(addr.area) : ''}, ${escapeHtml(addr.city)}, <b>${escapeHtml(addr.state)}</b> - <b>${escapeHtml(addr.pin)}</b>
                     </p>
                     <div style="display:flex;justify-content:flex-end;gap:14px;margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
                         <button type="button" onclick="event.stopPropagation(); editAddress('${addr.id}')" style="background:none;border:none;font-size:12px;font-weight:800;color:#b45309;cursor:pointer;">Edit</button>
@@ -919,8 +980,8 @@
             const state = document.getElementById('state').value.trim();
             const pin = document.getElementById('pincode').value.trim();
 
-            if (!name || phone.length !== 10 || !house || !city || !state || !pin) {
-                showAlert('Required Fields', 'Please fill valid address & 10-digit mobile number.', 'warning');
+            if (!name || !/^[6-9]\d{9}$/.test(phone) || !house || !city || !state || !/^\d{6}$/.test(pin)) {
+                showAlert('Check Delivery Details', 'Enter your name, a valid 10-digit Indian mobile number, house/building, city, state and 6-digit PIN code.', 'warning');
                 return false;
             }
             if (editingAddressId) {
@@ -1063,67 +1124,101 @@
 
         renderOrderPreview();
 
+        let isPlacingOrder = false;
+
         async function saveFinalOrder(fields) {
+            if (isPlacingOrder) return;
+            if (!db) {
+                showAlert('Connection Problem', 'We could not connect to the order system. Please check your internet connection and try again.', 'error');
+                return;
+            }
+
+            isPlacingOrder = true;
+            const confirmBtn = document.querySelector('.prime-order-btn');
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                document.getElementById('confirmBtnLabel').textContent = 'Placing Your Order...';
+            }
+
             document.getElementById('processingState').classList.remove('hidden');
             document.getElementById('successState').classList.add('hidden');
             document.getElementById('successAnimationOverlay').classList.remove('hidden');
 
-            const orderId = Date.now();
-            const now = new Date();
-            let sellerPhone = orderInfo.addedByPhone || orderInfo.sellerPhone || null;
+            try {
+                const orderId = Date.now().toString();
+                const now = new Date();
+                const sellerPhone = orderInfo.addedByPhone || orderInfo.sellerPhone || null;
 
-            let finalOrder = {
-                customerName: fields.name,
-                customerPhone: fields.phone,
-                phone: fields.phone,
-                address: `${fields.house}, ${fields.area ? fields.area + ', ' : ''}${fields.city}, ${fields.state}, India - ${fields.pin}`,
-                addressDetails: fields,
-                transactionId: 'COD',
-                date: now.toISOString().split('T')[0],
-                createdAt: now.toISOString(),
-                status: "Order Confirmed",
-                paymentStatus: "COD",
-                paymentMethod: selectedPaymentMethod,
-                payeeName: null,
-                upiApp: null,
-                paidExactAmount: null,
-                orderId: orderId,
-                sellerPhone: sellerPhone || "Admin"
-            };
+                const finalOrder = {
+                    customerName: fields.name,
+                    customerPhone: fields.phone,
+                    phone: fields.phone,
+                    address: `${fields.house}, ${fields.area ? fields.area + ', ' : ''}${fields.city}, ${fields.state}, India - ${fields.pin}`,
+                    addressDetails: fields,
+                    transactionId: 'COD',
+                    date: now.toISOString().split('T')[0],
+                    createdAt: now.toISOString(),
+                    status: "Order Confirmed",
+                    paymentStatus: "COD",
+                    paymentMethod: selectedPaymentMethod,
+                    payeeName: null,
+                    upiApp: null,
+                    paidExactAmount: null,
+                    orderId: orderId,
+                    sellerPhone: sellerPhone || "Admin"
+                };
 
-            if (orderInfo.orderType === "Cart" && orderInfo.items) {
-                finalOrder.items = orderInfo.items;
-                finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
-                finalOrder.productName = orderInfo.items.map(i => i.name || i.title).join(', ');
-            } else {
-                finalOrder.productName = orderInfo.productName;
-                finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
-            }
+                if (orderInfo.orderType === "Cart" && Array.isArray(orderInfo.items)) {
+                    finalOrder.items = orderInfo.items;
+                    finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
+                    finalOrder.productName = orderInfo.items.map(i => i.name || i.title || i.productName || 'Product').join(', ');
+                } else {
+                    finalOrder.productName = orderInfo.productName || orderInfo.name || orderInfo.title || 'Product';
+                    finalOrder.price = finalOrderPriceNum.toLocaleString('en-IN');
+                }
 
-            const orderPath = (sellerPhone && sellerPhone !== "Admin")
-                ? `seller-orders/${sellerPhone}/${fields.phone}/${orderId}`
-                : `orders/${fields.phone}/${orderId}`;
+                const orderPath = (sellerPhone && sellerPhone !== "Admin")
+                    ? `seller-orders/${sellerPhone}/${fields.phone}/${orderId}`
+                    : `orders/${fields.phone}/${orderId}`;
 
-            if (db) {
+                // Existing database path and field names are preserved for the current Admin Panel.
                 await set(ref(db, orderPath), finalOrder);
-                if (orderInfo.orderType === "Cart" && currentUserId) remove(ref(db, `cart/${currentUserId}`));
-            }
-            localStorage.removeItem('pendingOrder');
 
-            playSuccessSound();
-            document.getElementById('processingState').classList.add('hidden');
-            document.getElementById('successState').classList.remove('hidden');
-            setTimeout(() => { location.href = 'orders.html'; }, 2000);
+                if (orderInfo.orderType === "Cart" && currentUserId) {
+                    try { await remove(ref(db, `cart/${currentUserId}`)); }
+                    catch (cartErr) { console.warn("Order saved, but cart cleanup failed:", cartErr); }
+                }
+
+                localStorage.removeItem('pendingOrder');
+                playSuccessSound();
+                document.getElementById('processingState').classList.add('hidden');
+                document.getElementById('successState').classList.remove('hidden');
+                setTimeout(() => { location.href = 'orders.html'; }, 2200);
+
+            } catch (err) {
+                console.error("CartPrime order save failed:", err);
+                document.getElementById('successAnimationOverlay').classList.add('hidden');
+                showAlert('Order Not Placed', 'Your order could not be saved. No order confirmation was created. Please try again, or contact CartPrime support.', 'error');
+                isPlacingOrder = false;
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    document.getElementById('confirmBtnLabel').textContent = 'Confirm Order (COD)';
+                }
+            }
         }
 
-        window.placeOrder = () => {
+        window.placeOrder = async () => {
+            if (isPlacingOrder) return;
             const formView = document.getElementById('addressFormView');
             if (!formView.classList.contains('hidden')) {
                 if (!window.saveAddressFromForm()) return;
             }
             const selectedAddr = savedAddresses.find(a => a.id === selectedAddressId);
             if (!selectedAddr) {
-                return showAlert('Address Required', 'Please select a delivery address.', 'warning');
+                return showAlert('Address Required', 'Please select or add a delivery address before placing your order.', 'warning');
+            }
+            if (!/^[6-9]\d{9}$/.test(cleanPhone(selectedAddr.phone)) || !/^\d{6}$/.test(String(selectedAddr.pin || ''))) {
+                return showAlert('Invalid Address', 'Please edit your selected address and enter a valid mobile number and 6-digit PIN code.', 'warning');
             }
 
             const fields = {
@@ -1143,11 +1238,11 @@
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, Confirm Order'
-                }).then((res) => {
-                    if (res.isConfirmed) saveFinalOrder(fields);
+                }).then(async (res) => {
+                    if (res.isConfirmed) await saveFinalOrder(fields);
                 });
             } else if (confirm(`Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`)) {
-                saveFinalOrder(fields);
+                await saveFinalOrder(fields);
             }
         };
     </script>
