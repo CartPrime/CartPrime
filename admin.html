@@ -609,8 +609,38 @@
         .admin-prod-item { display: flex; gap: 12px; align-items: center; background: #f8fafc; border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); margin-bottom: 8px; }
         .admin-prod-img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #fff; flex-shrink: 0; cursor: pointer; }
         img.img-fallback { object-fit: contain !important; background: #fff !important; padding: 2px; }
-        .highlight-size { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
-        .highlight-qty { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+        .highlight-size { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .highlight-qty { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .highlight-size i { font-size: 9px; margin-right: 2px; }
+
+        /* Product + selected size preview inside Orders table rows */
+        .order-row-items { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .order-row-item {
+            display: flex; align-items: center; gap: 8px;
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 10px; padding: 6px 8px; max-width: 290px;
+        }
+        .order-row-thumb {
+            width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
+            border: 1px solid #e2e8f0; background: #fff; flex-shrink: 0;
+        }
+        .order-row-item-info { min-width: 0; flex: 1; }
+        .order-row-item-name {
+            font-size: 12px; font-weight: 700; color: var(--text-main);
+            margin: 0 0 4px; line-height: 1.3; word-break: break-word;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .order-row-item-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .order-confirm-items { margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; }
+        .order-confirm-item {
+            display: flex; align-items: center; gap: 8px; text-align: left;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 9px;
+        }
+        .order-confirm-item img {
+            width: 36px; height: 36px; border-radius: 8px; object-fit: cover;
+            border: 1px solid #e2e8f0; background: #fff; flex-shrink: 0;
+        }
+        .order-confirm-item-name { font-size: 12px; font-weight: 700; color: #0f172a; margin: 0 0 3px; line-height: 1.3; word-break: break-word; }
 
         /* Tables */
         .table-responsive { width: 100%; overflow-x: auto; border-radius: var(--radius-md); }
@@ -1469,6 +1499,8 @@
             .table-cardify tr:hover td { background: #fff; }
             .table-cardify .order-actions-btn { width: 100%; }
             .table-cardify .admin-prod-img { width: 44px; height: 44px; }
+            .table-cardify .order-row-item { max-width: 100%; }
+            .order-confirm-item-name { font-size: 11.5px; }
 
             .tbl-orders td:nth-child(1)::before { content: 'Order'; }
             .tbl-orders td:nth-child(2)::before { content: 'Amount'; }
@@ -3107,6 +3139,84 @@ function getOrderItemsArray(order) {
     return [];
 }
 
+/* ===== Size helpers: work with every order shape (items, top-level, or name suffix) ===== */
+function normalizeSizeValue(val) {
+    if (Array.isArray(val)) {
+        return val.map(v => normalizeSizeValue(v)).filter(Boolean).join(', ');
+    }
+    if (val && typeof val === 'object') {
+        return normalizeSizeValue(val.size ?? val.label ?? val.name ?? val.value ?? '');
+    }
+    const s = String(val ?? '').trim();
+    return (s && s.toLowerCase() !== 'n/a') ? s : '';
+}
+
+function parseSizeFromProductText(text) {
+    if (typeof text !== 'string' || !text) return '';
+    const matches = Array.from(text.matchAll(/\(Size:\s*([^,()]+?)\s*\)/gi));
+    for (let i = matches.length - 1; i >= 0; i--) {
+        const val = normalizeSizeValue(matches[i][1]);
+        if (val) return val;
+    }
+    return '';
+}
+
+function stripTrailingSizeTag(text) {
+    const raw = String(text ?? '').trim();
+    const stripped = raw.replace(/\s*\(Size:\s*[^,()]+\)\s*$/i, '').trim();
+    return stripped || raw;
+}
+
+function getOrderItemDirectSize(item) {
+    if (!item || typeof item !== 'object') return '';
+    const fields = ['size', 'selectedSize', 'selected_size', 'variant', 'variations', 'variation', 'sizeLabel', 'sizeName'];
+    for (const f of fields) {
+        const val = normalizeSizeValue(item[f]);
+        if (val) return val;
+    }
+    return '';
+}
+
+function getItemSizeValue(item, fallbackOrder) {
+    const direct = getOrderItemDirectSize(item);
+    if (direct) return direct;
+    const parsed = parseSizeFromProductText((item && (item.name || item.title || item.productName)) || '');
+    if (parsed) return parsed;
+    if (fallbackOrder) {
+        const topDirect = normalizeSizeValue(fallbackOrder.selectedSize)
+            || normalizeSizeValue(fallbackOrder.size)
+            || normalizeSizeValue(fallbackOrder.selected_size)
+            || normalizeSizeValue(fallbackOrder.variant);
+        if (topDirect) return topDirect;
+        return parseSizeFromProductText(fallbackOrder.productName || fallbackOrder.name || fallbackOrder.title || '');
+    }
+    return '';
+}
+
+function getOrderSizeValue(order) {
+    if (!order || typeof order !== 'object') return '';
+    const items = getOrderItemsArray(order);
+    const sizes = [];
+    const pushSize = (val) => {
+        const norm = normalizeSizeValue(val);
+        if (!norm) return;
+        norm.split(/\s*,\s*/).forEach(part => {
+            const p = part.trim();
+            if (p && !sizes.some(x => x.toLowerCase() === p.toLowerCase())) sizes.push(p);
+        });
+    };
+    items.forEach(item => pushSize(getItemSizeValue(item, null)));
+    if (sizes.length > 0) return sizes.join(', ');
+
+    pushSize(order.selectedSize);
+    pushSize(order.size);
+    pushSize(order.selected_size);
+    pushSize(order.variant);
+    if (sizes.length > 0) return sizes.join(', ');
+
+    return parseSizeFromProductText(order.productName || order.name || order.title || '');
+}
+
 function resolveOrderItemImage(item, order) {
     if (!item) return resolveOrderImage(order);
     const direct = extractImageFromObject(item);
@@ -3583,17 +3693,19 @@ function buildOrderConfirmationMessage(order, path) {
     );
 
     let itemsText = '';
-    const items = Array.isArray(order.items) ? order.items : [];
+    const items = getOrderItemsArray(order);
     if (items.length > 0) {
         itemsText = items.map((item, idx) => {
-            const nm = item.name || item.title || item.productName || 'Product';
-            const size = item.size || item.selectedSize;
+            const nm = stripTrailingSizeTag(item.name || item.title || item.productName || 'Product') || 'Product';
+            const size = getItemSizeValue(item, items.length === 1 ? order : null);
             const qty = item.quantity || item.qty || 1;
             const price = item.price ? ` - ₹${item.price}` : '';
             return `${idx + 1}. ${nm}${size ? ` (Size: ${size})` : ''} x ${qty}${price}`;
         }).join('\n');
     } else {
-        itemsText = `1. ${order.productName || 'Ordered item'}${order.selectedSize ? ` (Size: ${order.selectedSize})` : ''} x ${order.quantity || order.qty || 1}`;
+        const nm = stripTrailingSizeTag(order.productName || order.name || order.title || 'Ordered item') || 'Ordered item';
+        const size = getOrderSizeValue(order);
+        itemsText = `1. ${nm}${size ? ` (Size: ${size})` : ''} x ${order.quantity || order.qty || 1}`;
     }
 
     const lines = [
@@ -3663,6 +3775,35 @@ window.openOrderConfirmationModal = async (path, isNew = false) => {
     }
     channelOptions.push(`<option value="copy"${(!chatId && !customerPhone) ? ' selected' : ''}>Copy message — send manually</option>`);
 
+    const confirmItems = getOrderItemsArray(order);
+    const buildConfirmItem = (name, size, qty, img) => `
+        <div class="order-confirm-item">
+            <img ${imgFallbackAttrs(img)} alt="${escapeImgAttr(name)}">
+            <div style="min-width:0; flex:1;">
+                <p class="order-confirm-item-name">${esc(name)}</p>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                    <span class="highlight-size"><i class="fa-solid fa-ruler"></i> Size: ${esc(size)}</span>
+                    <span class="highlight-qty">Qty: ${esc(qty)}</span>
+                </div>
+            </div>
+        </div>`;
+    let confirmItemsHtml = '';
+    if (confirmItems.length > 0) {
+        confirmItemsHtml = `<div class="order-confirm-items">${confirmItems.map(item => buildConfirmItem(
+            stripTrailingSizeTag(item.name || item.title || item.productName || 'Product') || 'Product',
+            getItemSizeValue(item, confirmItems.length === 1 ? order : null) || 'N/A',
+            item.quantity || item.qty || 1,
+            resolveOrderItemImage(item, order)
+        )).join('')}</div>`;
+    } else {
+        confirmItemsHtml = `<div class="order-confirm-items">${buildConfirmItem(
+            stripTrailingSizeTag(order.productName || order.name || order.title || 'Ordered item') || 'Ordered item',
+            getOrderSizeValue(order) || 'N/A',
+            order.quantity || order.qty || 1,
+            resolveOrderImage(order)
+        )}</div>`;
+    }
+
     const result = await Swal.fire({
         title: isNew ? '🛎️ New Order — Confirm to Customer' : 'Send Order Confirmation',
         html: `
@@ -3682,6 +3823,7 @@ window.openOrderConfirmationModal = async (path, isNew = false) => {
                     Customer: <strong style="color:#0f172a;">${esc(customerName)}</strong>
                     ${customerPhone ? ` • <strong style="color:#0f172a;">+91 ${esc(customerPhone.length === 10 ? customerPhone : customerPhone.slice(-10))}</strong>` : ''}
                 </p>
+                ${confirmItemsHtml}
                 <select id="orderConfirmChannel" class="swal2-select">
                     ${channelOptions.join('')}
                 </select>
@@ -4606,9 +4748,12 @@ function showNewOrderToast(count, latestOrder) {
 
     const customerName = latestOrder && latestOrder.customerName ? latestOrder.customerName : 'a customer';
     const amount = latestOrder && latestOrder.price ? `₹${latestOrder.price}` : '';
+    const latestSize = latestOrder ? getOrderSizeValue(latestOrder) : '';
+    const sizeNote = latestSize ? ` • Size: ${latestSize}` : '';
+    const singleSummary = `From ${customerName}${amount ? ' — ' + amount : ''}${sizeNote}`;
     sub.innerText = count > 1
         ? `${count} new orders just came in. Tap to view.`
-        : `From ${customerName}${amount ? ' — ' + amount : ''}. Tap to view.`;
+        : `${singleSummary}. Tap to view.`;
 
     toast.style.display = 'flex';
     setTimeout(() => { toast.style.display = 'none'; }, 8000);
@@ -4623,7 +4768,7 @@ function showNewOrderToast(count, latestOrder) {
     if ("Notification" in window && Notification.permission === "granted") {
         try {
             const n = new Notification("🛎️ New Order Received!", {
-                body: count > 1 ? `${count} new orders just came in.` : `From ${customerName}${amount ? ' — ' + amount : ''}`,
+                body: count > 1 ? `${count} new orders just came in.` : singleSummary,
                 icon: "https://i.ibb.co/v4rQ6Th6/545404-200-removebg-preview.png"
             });
             n.onclick = () => { window.focus(); openTab('orders'); };
@@ -4815,6 +4960,47 @@ function renderOrderRow(container, o, path) {
     const confirmChannel = String(o.confirmationChannel || '');
     const confirmChannelIcon = confirmChannel.toLowerCase().includes('whatsapp') ? 'fa-brands fa-whatsapp' : 'fa-brands fa-telegram';
 
+    const previewItems = getOrderItemsArray(o);
+    const buildPreviewItem = (item) => {
+        const itemName = stripTrailingSizeTag(item.name || item.title || item.productName || 'Product') || 'Product';
+        const itemSize = getItemSizeValue(item, previewItems.length === 1 ? o : null) || 'N/A';
+        const itemQty = item.quantity || item.qty || 1;
+        const itemImg = resolveOrderItemImage(item, o);
+        return `
+            <div class="order-row-item">
+                <img ${imgFallbackAttrs(itemImg)} class="order-row-thumb" alt="${escapeImgAttr(itemName)}">
+                <div class="order-row-item-info">
+                    <p class="order-row-item-name">${esc(itemName)}</p>
+                    <div class="order-row-item-meta">
+                        <span class="highlight-size"><i class="fa-solid fa-ruler"></i> Size: ${esc(itemSize)}</span>
+                        <span class="highlight-qty">Qty: ${esc(itemQty)}</span>
+                    </div>
+                </div>
+            </div>`;
+    };
+    let itemsPreviewHtml = '';
+    if (previewItems.length > 0) {
+        itemsPreviewHtml = `<div class="order-row-items">${previewItems.map(buildPreviewItem).join('')}</div>`;
+    } else {
+        const singleName = stripTrailingSizeTag(o.productName || o.name || o.title || 'Ordered item') || 'Ordered item';
+        const singleSize = getOrderSizeValue(o) || 'N/A';
+        const singleQty = o.quantity || o.qty || 1;
+        const singleImg = resolveOrderImage(o);
+        itemsPreviewHtml = `
+            <div class="order-row-items">
+                <div class="order-row-item">
+                    <img ${imgFallbackAttrs(singleImg)} class="order-row-thumb" alt="${escapeImgAttr(singleName)}">
+                    <div class="order-row-item-info">
+                        <p class="order-row-item-name">${esc(singleName)}</p>
+                        <div class="order-row-item-meta">
+                            <span class="highlight-size"><i class="fa-solid fa-ruler"></i> Size: ${esc(singleSize)}</span>
+                            <span class="highlight-qty">Qty: ${esc(singleQty)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
     container.innerHTML += `
     <tr>
         <td style="vertical-align: top;">
@@ -4824,6 +5010,7 @@ function renderOrderRow(container, o, path) {
             <strong style="color:var(--text-main); font-size: 14.5px;">${o.customerName || 'Customer'}</strong><br>
             <small style="color: #2563eb; font-weight: 700;"><i class="fa fa-phone" style="font-size:10px;"></i> ${userPhone}</small><br>
             <small style="color:var(--text-muted);">${o.date || ''}</small>
+            ${itemsPreviewHtml}
         </td>
         <td><strong style="color:#10b981; font-size:15px;">₹${o.price || '0'}</strong></td>
         <td>
@@ -4885,9 +5072,9 @@ window.viewFullOrderDetails = (path) => {
     if (orderItems.length > 0) {
         orderItems.forEach(item => {
             const pImg = resolveOrderItemImage(item, o);
-            const pSize = item.size || item.selectedSize || "N/A";
+            const pSize = getItemSizeValue(item, orderItems.length === 1 ? o : null) || "N/A";
             const pQty = item.quantity || item.qty || 1;
-            const pName = item.name || item.title || item.productName || 'Product';
+            const pName = stripTrailingSizeTag(item.name || item.title || item.productName || 'Product') || 'Product';
 
             productsListHtml += `
             <div class="admin-prod-item">
@@ -4903,9 +5090,9 @@ window.viewFullOrderDetails = (path) => {
         });
     } else {
         const pImg = resolveOrderImage(o);
-        const pSize = o.selectedSize || "N/A";
+        const pSize = getOrderSizeValue(o) || "N/A";
         const pQty = o.quantity || o.qty || 1;
-        const pName = o.productName || o.name || o.title || 'Product';
+        const pName = stripTrailingSizeTag(o.productName || o.name || o.title || 'Product') || 'Product';
 
         productsListHtml = `
         <div class="admin-prod-item">
@@ -5013,6 +5200,8 @@ function renderReturnCard(container, o, path) {
     const returnImg = resolveOrderImage(o);
     const firstReturnItem = getOrderItemsArray(o)[0] || {};
     const returnTitle = o.productName || firstReturnItem.name || firstReturnItem.title || 'Product';
+    const returnDisplayTitle = stripTrailingSizeTag(returnTitle) || 'Product';
+    const returnSize = getOrderSizeValue(o) || 'N/A';
     const returnReason = String(o.returnReason || '').trim();
     const returnReasonDetails = String(o.returnReasonDetails || o.returnReasonOther || '').trim();
     const returnProofImg = resolveProofUrl(o.returnProductImage || o.returnImage || o.returnPhoto || '');
@@ -5033,7 +5222,12 @@ function renderReturnCard(container, o, path) {
         </div>
         <div class="return-product-row" style="display:flex; gap:10px; align-items:center;">
             <img ${imgFallbackAttrs(returnImg)} class="admin-prod-img" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" alt="${escapeImgAttr(returnTitle)}" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnImg)}'))">
-            <div style="min-width:0;"><p style="font-size:13.5px; font-weight:700; word-break:break-word;">${esc(returnTitle)}</p></div>
+            <div style="min-width:0;">
+                <p style="font-size:13.5px; font-weight:700; word-break:break-word;">${esc(returnDisplayTitle)}</p>
+                <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="highlight-size">Size: ${esc(returnSize)}</span>
+                </div>
+            </div>
         </div>
         <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
             <p style="font-weight: 700; color: #b45309; margin-bottom: 6px;"><i class="fa-solid fa-circle-exclamation"></i> RETURN REASON</p>
