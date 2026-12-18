@@ -3134,29 +3134,9 @@ function getOrderItemsArray(order) {
         let list = [];
         if (Array.isArray(raw)) list = raw.filter(it => it && typeof it === 'object');
         else if (typeof raw === 'object') list = Object.values(raw).filter(it => it && typeof it === 'object');
-        if (list.length > 0) return attachOrderLevelSizes(order, list);
+        if (list.length > 0) return list;
     }
     return [];
-}
-
-// Some checkouts save sizes only at order level (array / "M, L" / map keyed by product id).
-// Pair them with items that carry no size of their own.
-function attachOrderLevelSizes(order, list) {
-    if (list.length < 2) return list;
-    if (list.every(it => findSizeInObject(it, 0))) return list;
-    const topRaw = findSizeInObject(order, 0);
-    let perItem = [];
-    const sz = order.sizes ?? order.selectedSizes;
-    if (sz && typeof sz === 'object' && !Array.isArray(sz)) {
-        return list.map(it => {
-            const id = it.id ?? it.productId ?? it.product_id ?? it.productKey ?? it.key;
-            const v = id !== undefined ? normalizeSizeValue(sz[id]) : '';
-            return v && !findSizeInObject(it, 0) ? Object.assign({}, it, { __size: v }) : it;
-        });
-    }
-    if (topRaw) perItem = topRaw.split(/\s*,\s*/).filter(Boolean);
-    if (perItem.length !== list.length) return list;
-    return list.map((it, i) => findSizeInObject(it, 0) ? it : Object.assign({}, it, { __size: perItem[i] }));
 }
 
 /* ===== Size helpers: work with every order shape (items, top-level, or name suffix) ===== */
@@ -3165,16 +3145,7 @@ function normalizeSizeValue(val) {
         return val.map(v => normalizeSizeValue(v)).filter(Boolean).join(', ');
     }
     if (val && typeof val === 'object') {
-        // Option-style objects: { name: 'Size', value: 'M' }
-        if (/size/i.test(String(val.name ?? val.key ?? val.type ?? '')) && (val.value ?? val.label) !== undefined) {
-            return normalizeSizeValue(val.value ?? val.label);
-        }
-        const inner = val.size ?? val.selectedSize ?? val.label ?? val.value ?? val.name;
-        if (inner !== undefined) return normalizeSizeValue(inner);
-        // Map shape { "0": "M", "1": "L" } or { M: true }
-        const vals = Object.values(val);
-        if (vals.length && vals.every(v => typeof v === 'string' || typeof v === 'number')) return normalizeSizeValue(vals);
-        return '';
+        return normalizeSizeValue(val.size ?? val.label ?? val.name ?? val.value ?? '');
     }
     const s = String(val ?? '').trim();
     return (s && s.toLowerCase() !== 'n/a') ? s : '';
@@ -3185,7 +3156,6 @@ function parseSizeFromProductText(text) {
     const patterns = [
         // New format: "Name (Size: UK 8)" | Old format: "Name (Size: Free Size, Qty: 1)"
         /\(Size:\s*([^,()]+?)(?:\s*,\s*(?:Qty|Quantity)\s*:\s*\d+)?\s*\)/gi,
-        /\[\s*Size\s*[:\-]\s*([^\]]+?)\s*\]/gi,
         // Bare tag format: "Name | Size: UK 8" or "Name - Size: 5–6Y"
         /(?:^|[\s|•,;])(?:Selected\s+)?Size\s*[:\-]\s*([^,|;()\n]+?)(?=\s*(?:[,|;()\n]|$))/gi
     ];
@@ -3208,61 +3178,26 @@ function stripTrailingSizeTag(text) {
     return stripped || raw;
 }
 
-const SIZE_CONTAINER_KEYS = ['variant', 'variants', 'variation', 'variations', 'option', 'options', 'selectedOptions', 'selectedVariant', 'attributes', 'specs', 'details', 'meta'];
-const SIZE_KEY_EXCLUDE = /chart|guide|count|font|image|img|photo|stock|available|avail|price|total|unit|pack/i;
-
-function findSizeInObject(obj, depth) {
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || depth > 2) return '';
-    const exact = ['size', 'selectedSize', 'selected_size', 'productSize', 'product_size', 'itemSize', 'item_size', 'sizeLabel', 'sizeName', 'sizeValue', 'chosenSize', 'userSize', 'orderSize'];
-    for (const f of exact) {
-        const val = normalizeSizeValue(obj[f]);
-        if (val) return val;
-    }
-    // Any other key that contains "size" (e.g. "Size", "shoeSize", "selected-size", "sizes")
-    for (const k of Object.keys(obj)) {
-        if (!/size/i.test(k) || SIZE_KEY_EXCLUDE.test(k)) continue;
-        const val = normalizeSizeValue(obj[k]);
-        if (val) return val;
-    }
-    // Variant / options containers (object, array of {name:'Size',value:'M'}, or plain "Size: M" text)
-    for (const c of SIZE_CONTAINER_KEYS) {
-        const v = obj[c];
-        if (!v) continue;
-        if (typeof v === 'string') {
-            const t = parseSizeFromProductText(v) || parseSizeFromProductText('(Size: ' + v + ')');
-            if (t && /size/i.test(v)) return t;
-            if (c === 'variant' || c === 'variation') { const n = normalizeSizeValue(v); if (n) return n; }
-        } else if (Array.isArray(v)) {
-            for (const e of v) {
-                if (e && typeof e === 'object' && /size/i.test(String(e.name ?? e.key ?? e.type ?? e.label ?? ''))) {
-                    const n = normalizeSizeValue(e.value ?? e.val ?? e.selected ?? '');
-                    if (n) return n;
-                }
-                const nested = findSizeInObject(e, depth + 1);
-                if (nested) return nested;
-            }
-        } else if (typeof v === 'object') {
-            const nested = findSizeInObject(v, depth + 1);
-            if (nested) return nested;
-        }
-    }
-    return '';
-}
-
 function getOrderItemDirectSize(item) {
     if (!item || typeof item !== 'object') return '';
-    const found = findSizeInObject(item, 0);
-    if (found) return found;
-    return normalizeSizeValue(item.__size);
+    const fields = ['size', 'selectedSize', 'selected_size', 'variant', 'variations', 'variation', 'sizeLabel', 'sizeName'];
+    for (const f of fields) {
+        const val = normalizeSizeValue(item[f]);
+        if (val) return val;
+    }
+    return '';
 }
 
 function getItemSizeValue(item, fallbackOrder) {
     const direct = getOrderItemDirectSize(item);
     if (direct) return direct;
-    const parsed = parseSizeFromProductText((item && (item.name || item.title || item.productName || item.itemName)) || '');
+    const parsed = parseSizeFromProductText((item && (item.name || item.title || item.productName)) || '');
     if (parsed) return parsed;
     if (fallbackOrder) {
-        const topDirect = findSizeInObject(fallbackOrder, 0);
+        const topDirect = normalizeSizeValue(fallbackOrder.selectedSize)
+            || normalizeSizeValue(fallbackOrder.size)
+            || normalizeSizeValue(fallbackOrder.selected_size)
+            || normalizeSizeValue(fallbackOrder.variant);
         if (topDirect) return topDirect;
         return parseSizeFromProductText(fallbackOrder.productName || fallbackOrder.name || fallbackOrder.title || '');
     }
@@ -3284,7 +3219,10 @@ function getOrderSizeValue(order) {
     items.forEach(item => pushSize(getItemSizeValue(item, null)));
     if (sizes.length > 0) return sizes.join(', ');
 
-    pushSize(findSizeInObject(order, 0));
+    pushSize(order.selectedSize);
+    pushSize(order.size);
+    pushSize(order.selected_size);
+    pushSize(order.variant);
     if (sizes.length > 0) return sizes.join(', ');
 
     return parseSizeFromProductText(order.productName || order.name || order.title || '');
