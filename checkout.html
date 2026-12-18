@@ -412,6 +412,60 @@
             .prime-order-btn { padding: 13px 14px; font-size: 13px; }
         }
 
+
+        /* Premium CartPrime SweetAlert2 theme */
+        .swal2-container { z-index: 20000 !important; padding: 18px !important; }
+        .cartprime-swal-popup {
+            width: min(420px, calc(100vw - 32px)) !important;
+            padding: 28px 25px 22px !important;
+            border: 1px solid #e8edf5 !important;
+            border-radius: 24px !important;
+            background: #ffffff !important;
+            box-shadow: 0 24px 80px rgba(15,23,42,.22) !important;
+            font-family: inherit !important;
+        }
+        .cartprime-swal-title {
+            padding: 0 !important;
+            margin: 13px 0 8px !important;
+            color: #111827 !important;
+            font-size: 20px !important;
+            line-height: 1.3 !important;
+            font-weight: 850 !important;
+            letter-spacing: -.35px !important;
+        }
+        .cartprime-swal-html {
+            margin: 0 !important;
+            color: #64748b !important;
+            font-size: 13px !important;
+            line-height: 1.65 !important;
+            font-weight: 550 !important;
+        }
+        .cartprime-swal-actions {
+            width: 100% !important;
+            gap: 10px !important;
+            margin: 22px 0 0 !important;
+        }
+        .cartprime-swal-confirm, .cartprime-swal-cancel {
+            min-height: 46px !important;
+            border-radius: 13px !important;
+            padding: 0 20px !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            box-shadow: none !important;
+            transition: transform .16s ease, filter .16s ease !important;
+        }
+        .cartprime-swal-confirm { background: linear-gradient(135deg,#f59e0b,#ea7900) !important; color: #fff !important; }
+        .cartprime-swal-cancel { background: #f1f5f9 !important; color: #334155 !important; }
+        .cartprime-swal-confirm:active, .cartprime-swal-cancel:active { transform: scale(.97) !important; }
+        .cartprime-swal-icon { margin: 0 auto !important; transform: scale(.88); }
+        .swal2-backdrop-show { background: rgba(15,23,42,.56) !important; backdrop-filter: blur(5px); }
+        @media (max-width: 420px) {
+            .cartprime-swal-popup { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+            .cartprime-swal-title { font-size: 18px !important; }
+            .cartprime-swal-actions { flex-direction: column-reverse !important; }
+            .cartprime-swal-confirm, .cartprime-swal-cancel { width: 100% !important; margin: 0 !important; }
+        }
+
     </style>
 
     <!-- Safety timer so pageLoader never gets stuck -->
@@ -732,12 +786,40 @@
 
         const CHECK_SVG = `<svg class="svg-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
 
-        const showAlert = (title, text, icon) => {
+        const showAlert = (title, text, icon = 'info') => {
             if (typeof window.Swal !== 'undefined') {
-                window.Swal.fire({ title, text, icon });
-            } else {
-                alert(`${title}\n${text}`);
+                const iconColors = {
+                    success: '#16a34a',
+                    error: '#dc2626',
+                    warning: '#d97706',
+                    info: '#2563eb',
+                    question: '#d97706'
+                };
+                return window.Swal.fire({
+                    title: title || 'CartPrime',
+                    text: text || '',
+                    icon: icon,
+                    iconColor: iconColors[icon] || '#d97706',
+                    customClass: {
+                        popup: 'cartprime-swal-popup',
+                        title: 'cartprime-swal-title',
+                        htmlContainer: 'cartprime-swal-html',
+                        actions: 'cartprime-swal-actions',
+                        confirmButton: 'cartprime-swal-confirm',
+                        cancelButton: 'cartprime-swal-cancel',
+                        icon: 'cartprime-swal-icon'
+                    },
+                    buttonsStyling: false,
+                    confirmButtonText: 'Okay, Got it',
+                    heightAuto: false,
+                    backdrop: true,
+                    showClass: { popup: 'swal2-show' },
+                    hideClass: { popup: 'swal2-hide' },
+                    allowOutsideClick: true,
+                    allowEscapeKey: true
+                });
             }
+            alert(`${title || 'CartPrime'}\n${text || ''}`);
         };
 
         function getProductRedirectUrl(itemObj) {
@@ -1233,11 +1315,26 @@
 
             if (typeof window.Swal !== 'undefined') {
                 window.Swal.fire({
-                    title: 'Confirm Order?',
-                    text: `Place Cash on Delivery order for ₹${finalOrderPriceNum.toLocaleString('en-IN')}?`,
+                    title: 'Ready to place your order?',
+                    text: `Your Cash on Delivery order total is ₹${finalOrderPriceNum.toLocaleString('en-IN')}. Please confirm your delivery details before continuing.`,
                     icon: 'question',
+                    iconColor: '#d97706',
                     showCancelButton: true,
-                    confirmButtonText: 'Yes, Confirm Order'
+                    confirmButtonText: 'Yes, Place Order',
+                    cancelButtonText: 'Review Details',
+                    reverseButtons: true,
+                    focusCancel: true,
+                    buttonsStyling: false,
+                    customClass: {
+                        popup: 'cartprime-swal-popup',
+                        title: 'cartprime-swal-title',
+                        htmlContainer: 'cartprime-swal-html',
+                        actions: 'cartprime-swal-actions',
+                        confirmButton: 'cartprime-swal-confirm',
+                        cancelButton: 'cartprime-swal-cancel',
+                        icon: 'cartprime-swal-icon'
+                    },
+                    heightAuto: false
                 }).then(async (res) => {
                     if (res.isConfirmed) await saveFinalOrder(fields);
                 });
