@@ -3153,17 +3153,28 @@ function normalizeSizeValue(val) {
 
 function parseSizeFromProductText(text) {
     if (typeof text !== 'string' || !text) return '';
-    const matches = Array.from(text.matchAll(/\(Size:\s*([^,()]+?)\s*\)/gi));
-    for (let i = matches.length - 1; i >= 0; i--) {
-        const val = normalizeSizeValue(matches[i][1]);
-        if (val) return val;
+    const patterns = [
+        // New format: "Name (Size: UK 8)" | Old format: "Name (Size: Free Size, Qty: 1)"
+        /\(Size:\s*([^,()]+?)(?:\s*,\s*(?:Qty|Quantity)\s*:\s*\d+)?\s*\)/gi,
+        // Bare tag format: "Name | Size: UK 8" or "Name - Size: 5–6Y"
+        /(?:^|[\s|•,;])(?:Selected\s+)?Size\s*[:\-]\s*([^,|;()\n]+?)(?=\s*(?:[,|;()\n]|$))/gi
+    ];
+    for (const re of patterns) {
+        const matches = Array.from(text.matchAll(re));
+        for (let i = matches.length - 1; i >= 0; i--) {
+            const val = normalizeSizeValue(matches[i][1]);
+            if (val) return val;
+        }
     }
     return '';
 }
 
 function stripTrailingSizeTag(text) {
     const raw = String(text ?? '').trim();
-    const stripped = raw.replace(/\s*\(Size:\s*[^,()]+\)\s*$/i, '').trim();
+    const stripped = raw
+        .replace(/\s*\(Size:\s*[^()]+\)\s*$/i, '')
+        .replace(/\s*[\-|•]\s*(?:Selected\s+)?Size\s*:\s*[^|,;()]+$/i, '')
+        .trim();
     return stripped || raw;
 }
 
