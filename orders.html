@@ -1169,6 +1169,57 @@
         return DEFAULT_FALLBACK_IMG;
     }
 
+    /* ---------- Size helpers: selectedSize / size / item fields / "Name (Size: UK 8)" suffix ---------- */
+    function normalizeOrderSize(val) {
+        if (Array.isArray(val)) return val.map(v => normalizeOrderSize(v)).filter(Boolean).join(', ');
+        if (val && typeof val === 'object') return normalizeOrderSize(val.size ?? val.label ?? val.name ?? val.value ?? '');
+        const s = String(val ?? '').trim();
+        return (s && s.toLowerCase() !== 'n/a') ? s : '';
+    }
+
+    function extractSizeFromText(text) {
+        if (typeof text !== 'string' || !text) return '';
+        const patterns = [
+            /\(Size:\s*([^,()]+?)(?:\s*,\s*(?:Qty|Quantity)\s*:\s*\d+)?\s*\)/gi,
+            /(?:^|[\s|•,;])(?:Selected\s+)?Size\s*[:\-]\s*([^,|;()\n]+?)(?=\s*(?:[,|;()\n]|$))/gi
+        ];
+        for (const re of patterns) {
+            const matches = Array.from(text.matchAll(re));
+            for (let i = matches.length - 1; i >= 0; i--) {
+                const val = normalizeOrderSize(matches[i][1]);
+                if (val) return val;
+            }
+        }
+        return '';
+    }
+
+    function stripSizeSuffix(text) {
+        const raw = String(text ?? '').trim();
+        const stripped = raw
+            .replace(/\s*\(Size:\s*[^()]+\)\s*$/i, '')
+            .replace(/\s*[\-|•]\s*(?:Selected\s+)?Size\s*:\s*[^|,;()]+$/i, '')
+            .trim();
+        return stripped || raw;
+    }
+
+    function getItemSizeLabel(item, order) {
+        if (item && typeof item === 'object') {
+            const direct = normalizeOrderSize(item.selectedSize) || normalizeOrderSize(item.size) || normalizeOrderSize(item.selected_size)
+                || normalizeOrderSize(item.variant) || normalizeOrderSize(item.variation) || normalizeOrderSize(item.variations)
+                || normalizeOrderSize(item.sizeLabel) || normalizeOrderSize(item.sizeName);
+            if (direct) return direct;
+            const parsed = extractSizeFromText(item.name || item.title || item.productName || '');
+            if (parsed) return parsed;
+        }
+        if (order) {
+            const top = normalizeOrderSize(order.selectedSize) || normalizeOrderSize(order.size)
+                || normalizeOrderSize(order.selected_size) || normalizeOrderSize(order.variant);
+            if (top) return top;
+            return extractSizeFromText(order.productName || order.name || order.title || '');
+        }
+        return '';
+    }
+
     function escapeHtml(str) {
         if (!str) return '';
         return String(str)
@@ -1453,7 +1504,7 @@
 
             const mainImg = getOrderImage(order);
             let mainTitle = "Product";
-            let mainSize = "Free Size";
+            let mainSize = "N/A";
             let mainQty = 1;
             let totalPrice = order.price || "0";
             
@@ -1471,15 +1522,15 @@
 
             if (Array.isArray(order.items) && order.items.length > 0) {
                 const first = order.items[0];
-                mainTitle = first.name || first.title || mainTitle;
-                mainSize = first.selectedSize || first.size || "Free Size";
+                mainTitle = escapeHtml(stripSizeSuffix(first.name || first.title || first.productName || 'Product'));
+                mainSize = getItemSizeLabel(first, order.items.length === 1 ? order : null) || "N/A";
                 mainQty = first.quantity || 1;
                 if (order.items.length > 1) {
                     mainTitle += ` <span style="color:var(--accent-dark); font-weight:800;">(+${order.items.length - 1} more)</span>`;
                 }
             } else {
-                mainTitle = order.productName || mainTitle;
-                mainSize = order.selectedSize || order.size || "Free Size";
+                mainTitle = escapeHtml(stripSizeSuffix(order.productName || order.name || order.title || 'Product'));
+                mainSize = getItemSizeLabel(null, order) || "N/A";
                 mainQty = order.quantity || 1;
             }
 
@@ -1615,8 +1666,8 @@
                     <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
                         <img src="${escapeHtml(itemImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                         <div style="flex-grow:1; min-width:0;">
-                            <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name || 'Product')}</div>
-                            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(item.price || '0')} | Qty: ${item.quantity || 1} • Size: ${escapeHtml(item.selectedSize || item.size || 'Free Size')}</div>
+                            <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stripSizeSuffix(item.name || item.title || item.productName || 'Product'))}</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(item.price || '0')} | Qty: ${item.quantity || 1} • Size: ${escapeHtml(getItemSizeLabel(item, order.items.length === 1 ? order : null) || 'N/A')}</div>
                         </div>
                     </div>`;
             });
@@ -1626,8 +1677,8 @@
                 <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
                     <img src="${escapeHtml(singleImg)}" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#fff; padding:2px; border:1px solid #f1f1f1; flex-shrink:0;" loading="lazy" decoding="async" referrerpolicy="no-referrer">
                     <div style="flex-grow:1; min-width:0;">
-                        <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(order.productName || 'Product')}</div>
-                        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(order.price || '0')} | Qty: ${order.quantity || 1} • Size: ${escapeHtml(order.selectedSize || 'Free Size')}</div>
+                        <div style="font-weight:700; font-size:0.82rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stripSizeSuffix(order.productName || order.name || order.title || 'Product'))}</div>
+                        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">₹${escapeHtml(order.price || '0')} | Qty: ${order.quantity || 1} • Size: ${escapeHtml(getItemSizeLabel(null, order) || 'N/A')}</div>
                     </div>
                 </div>`;
         }
