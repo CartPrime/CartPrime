@@ -1380,6 +1380,271 @@
             .order-actions-btn button, .btn-table-confirm { width: 100%; justify-content: center; }
         }
 
+        /* ============================================================
+           RESPONSIVE POLISH — TABLET & MOBILE (V3)
+           ============================================================ */
+
+        /* Fluid safety: nothing may push the layout sideways */
+        img, canvas, svg, video { max-width: 100%; }
+        .main-wrapper, .main-content, .tab-content, .admin-card,
+        .section-header, .stats-grid, .charts-grid, .form-row { min-width: 0; }
+        .tab-title { flex-wrap: wrap; }
+        .tab-subtitle { line-height: 1.55; }
+        code { word-break: break-word; }
+
+        .table-responsive {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        .table-responsive::-webkit-scrollbar { height: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        @media (max-width: 1024px) {
+            .top-navbar { padding: 0 20px; }
+            .main-content { padding: 24px 20px 96px 20px; }
+        }
+
+        @media (max-width: 900px) {
+            .desktop-sidebar { width: min(84vw, 300px); }
+            .top-navbar { height: 64px; padding: 0 16px; }
+            .main-content { padding: 20px 16px 96px 16px; }
+            .page-breadcrumb h1 { font-size: 17px; }
+            .chart-container { height: 300px; }
+            .stat-card { padding: 18px 16px; }
+            body.sidebar-open { overflow: hidden; }
+            .sidebar-footer { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+        }
+
+        /* ---------- Tables become readable cards on small screens ---------- */
+        @media (max-width: 760px) {
+            .table-cardify .table-responsive { overflow: visible; }
+            .table-cardify table { min-width: 0; }
+            .table-cardify thead { display: none; }
+            .table-cardify tbody { display: block; }
+            .table-cardify tbody tr {
+                display: block;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                margin-bottom: 12px;
+                overflow: hidden;
+                box-shadow: var(--shadow-xs);
+            }
+            .table-cardify tbody tr:last-child { margin-bottom: 0; }
+            .table-cardify tbody td {
+                display: block;
+                position: relative;
+                width: 100%;
+                min-height: 40px;
+                padding: 10px 14px 10px 122px;
+                border: 0;
+                border-bottom: 1px solid var(--border-subtle);
+                background: #fff;
+                font-size: 13px;
+                line-height: 1.55;
+                overflow-wrap: anywhere;
+            }
+            .table-cardify tbody td:last-child { border-bottom: 0; }
+            .table-cardify tbody td::before {
+                content: '';
+                position: absolute;
+                left: 14px;
+                top: 11px;
+                width: 92px;
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.5px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                line-height: 1.6;
+            }
+            .table-cardify tbody td[colspan] {
+                display: block;
+                text-align: center;
+                padding: 20px 14px;
+                min-height: 0;
+                color: var(--text-muted);
+            }
+            .table-cardify tbody td[colspan]::before { display: none; }
+            .table-cardify tr:hover td { background: #fff; }
+            .table-cardify .order-actions-btn { width: 100%; }
+            .table-cardify .admin-prod-img { width: 44px; height: 44px; }
+
+            .tbl-orders td:nth-child(1)::before { content: 'Order'; }
+            .tbl-orders td:nth-child(2)::before { content: 'Amount'; }
+            .tbl-orders td:nth-child(3)::before { content: 'Status'; }
+            .tbl-orders td:nth-child(4)::before { content: 'Actions'; }
+            .tbl-products td:nth-child(1)::before { content: 'Image'; }
+            .tbl-products td:nth-child(2)::before { content: 'Product'; }
+            .tbl-products td:nth-child(3)::before { content: 'Price'; }
+            .tbl-products td:nth-child(4)::before { content: 'Views'; }
+            .tbl-products td:nth-child(5)::before { content: 'Visibility'; }
+            .tbl-products td:nth-child(6)::before { content: 'Stock'; }
+            .tbl-products td:nth-child(7)::before { content: 'Actions'; }
+            .tbl-banners td:nth-child(1)::before { content: 'Preview'; }
+            .tbl-banners td:nth-child(2)::before { content: 'Actions'; }
+            .tbl-payouts td:nth-child(1)::before { content: 'Partner'; }
+            .tbl-payouts td:nth-child(2)::before { content: 'Amount'; }
+            .tbl-payouts td:nth-child(3)::before { content: 'UPI / Payment'; }
+            .tbl-payouts td:nth-child(4)::before { content: 'Status'; }
+            .tbl-payouts td:nth-child(5)::before { content: 'Payout'; }
+            .tbl-affiliates td:nth-child(1)::before { content: 'Applicant'; }
+            .tbl-affiliates td:nth-child(2)::before { content: 'Contact'; }
+            .tbl-affiliates td:nth-child(3)::before { content: 'Status'; }
+            .tbl-affiliates td:nth-child(4)::before { content: 'Decision'; }
+            .tbl-affiliates td:nth-child(5)::before { content: 'Action'; }
+            .tbl-users td:nth-child(1)::before { content: 'Customer'; }
+            .tbl-users td:nth-child(2)::before { content: 'Contact'; }
+            .tbl-users td:nth-child(3)::before { content: 'Telegram'; }
+            .tbl-users td:nth-child(4)::before { content: 'Offer'; }
+        }
+
+        @media (max-width: 600px) {
+            /* Top bar */
+            .top-navbar { min-height: 60px; padding: 8px 12px; gap: 8px; }
+            .top-left { gap: 10px; min-width: 0; flex: 1 1 auto; }
+            .page-breadcrumb { min-width: 0; }
+            .page-breadcrumb h1 {
+                font-size: 15px;
+                line-height: 1.25;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .page-breadcrumb span { display: none; }
+            .top-right { gap: 6px; flex-shrink: 0; }
+            .top-right .btn-top-action span { display: none; }
+            .btn-top-action {
+                width: 38px;
+                height: 38px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 10px;
+                font-size: 15px;
+            }
+            .mobile-toggle { width: 38px; height: 38px; flex-shrink: 0; }
+
+            /* Page shell */
+            .main-content { padding: 16px 12px 96px 12px; }
+            .section-header { margin-bottom: 16px; gap: 10px; }
+            .section-header > div:last-child { width: 100%; }
+            .section-header .btn-aisensy-send { width: 100%; justify-content: center; }
+            .tab-title { font-size: 19px; gap: 8px; letter-spacing: -0.4px; }
+            .tab-title i { width: 34px; height: 34px; font-size: 15px !important; border-radius: 10px; }
+            .tab-subtitle { font-size: 12px; }
+            .admin-card { padding: 14px; border-radius: 14px; margin-bottom: 16px; }
+            #addProduct .admin-card { padding: 14px; }
+            .auto-fill-box { padding: 12px; }
+
+            /* Stats & charts */
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+            .stat-card { padding: 14px 12px; border-radius: 14px; gap: 8px; }
+            .stat-card-info h3 { font-size: 10px; letter-spacing: 0.3px; }
+            .stat-card-info p { font-size: 20px; }
+            .stat-icon-wrap { width: 34px; height: 34px; border-radius: 9px; font-size: 14px; }
+            .charts-grid { gap: 14px; margin-bottom: 16px; }
+            .chart-container { height: 260px; padding: 14px; border-radius: 14px; }
+            .chart-header { margin-bottom: 10px; }
+            .chart-header h3 { font-size: 11.5px; line-height: 1.4; }
+
+            /* Order confirmation banner */
+            .confirm-center { padding: 14px; gap: 12px; border-radius: 14px; }
+            .confirm-center::after { display: none; }
+            .confirm-center-info { flex: 1 1 100%; min-width: 0; gap: 10px; align-items: flex-start; }
+            .confirm-center-icon { width: 40px; height: 40px; font-size: 16px; border-radius: 12px; }
+            .confirm-center h3 { font-size: 14px; }
+            .confirm-center p { font-size: 11.5px; }
+            .confirm-center-stats { width: 100%; }
+            .confirm-stat { padding: 8px 10px; min-width: 0; flex: 1; }
+            .confirm-stat strong { font-size: 17px; }
+
+            .search-box input { font-size: 16px; padding-left: 42px; }
+            .search-box i { left: 14px; }
+
+            /* Telegram hub */
+            .aisensy-status-card { padding: 16px; gap: 12px; border-radius: 14px; }
+            .aisensy-status-info { width: 100%; align-items: flex-start; gap: 10px; }
+            .aisensy-status-info > div:first-child { width: 40px; height: 40px; border-radius: 10px; }
+            .aisensy-status-card > div:last-child { width: 100%; }
+            .aisensy-status-card .btn-aisensy-send { width: 100%; justify-content: center; }
+            .whatsapp-hub-grid { gap: 14px; }
+            .template-pill { font-size: 11.5px; padding: 7px 11px; }
+            .wa-preview-mockup { height: 400px; border-radius: 14px; }
+            .wa-bubble { max-width: 92%; font-size: 12px; }
+
+            /* Support desk */
+            .complaint-filters { gap: 6px; }
+            .complaint-filter-pill { font-size: 11px; padding: 6px 10px; }
+
+            /* Return & refund cards */
+            .return-card { padding: 12px !important; }
+            .return-card-actions { flex-direction: column; }
+            .return-card-actions button { width: 100%; }
+            .return-refund-row { flex-wrap: wrap; }
+            .return-refund-row > span:last-child { margin-left: auto; }
+
+            /* Complaint cards */
+            .complaint-card { padding: 14px !important; border-radius: 14px !important; }
+            .complaint-card-head { gap: 8px !important; }
+            .complaint-card-head > div:last-child { align-self: flex-start; }
+            .complaint-user-line { line-height: 1.75; word-break: break-word; }
+            .complaint-card-footer { align-items: flex-start !important; }
+            .complaint-card-actions { width: 100%; }
+            .complaint-card-actions .btn-table-wa,
+            .complaint-card-actions .btn-table-call,
+            .complaint-card-actions button { flex: 1 1 auto; justify-content: center; }
+
+            /* Row action buttons stack cleanly inside cards */
+            .table-cardify .order-actions-btn .btn-table-wa,
+            .table-cardify .order-row-actions > button,
+            .table-cardify .order-row-actions > a {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+
+            /* Alerts, nav & modals */
+            #newOrderToast { top: 12px; left: 12px; right: 12px; max-width: none; }
+            .bottom-nav {
+                height: calc(62px + env(safe-area-inset-bottom));
+                padding: 0 4px env(safe-area-inset-bottom) 4px;
+            }
+            .bottom-nav button, .bottom-nav a { padding: 6px 8px; font-size: 9.5px; }
+            .bottom-nav button i, .bottom-nav a i { font-size: 17px; }
+
+            .swal2-popup.custom-verify-modal { width: 94vw !important; padding: 16px !important; border-radius: 16px !important; }
+            .swal2-popup:not(.swal2-toast) { width: calc(100% - 24px) !important; }
+            .swal2-title { font-size: 17px !important; }
+            .order-detail-popup { font-size: 12.5px; max-height: 70vh; }
+            .order-detail-section { padding: 12px; }
+            .order-detail-popup .order-actions-btn button {
+                width: calc(50% - 3px);
+                flex: 1 1 calc(50% - 3px);
+                justify-content: center;
+            }
+            #orderConfirmMessage { min-height: 180px !important; font-size: 13px !important; }
+        }
+
+        @media (max-width: 480px) {
+            /* Keep two compact stat tiles instead of one huge column */
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat-icon-wrap { width: 30px; height: 30px; font-size: 13px; }
+            .stat-card-info p { font-size: 18px; }
+            .stat-card-info h3 { font-size: 9.5px; }
+            .tab-title { font-size: 18px; }
+            .table-cardify tbody td { padding: 9px 12px 9px 104px; }
+            .table-cardify tbody td::before { left: 12px; width: 78px; font-size: 9.5px; top: 10px; }
+            .bottom-nav button, .bottom-nav a { padding: 5px 4px; font-size: 9px; }
+            .wa-preview-mockup { height: 360px; }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .table-cardify tbody td { padding: 26px 12px 10px; }
+            .table-cardify tbody td::before { top: 8px; left: 12px; width: auto; }
+            .bottom-nav button, .bottom-nav a { font-size: 8.5px; padding: 5px 2px; }
+        }
+
     </style>
 </head>
 <body>
@@ -1760,8 +2025,8 @@
                         <i class="fa fa-search"></i>
                         <input type="text" id="searchOrderInput" placeholder="Search orders by customer name, phone, address or order ID..." onkeyup="filterOrders()">
                     </div>
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-orders">
                             <thead>
                                 <tr>
                                     <th>Order Reference & Customer</th>
@@ -1907,8 +2172,8 @@
                         <i class="fa fa-search"></i>
                         <input type="text" id="searchProductInput" placeholder="Search products by title or keywords..." onkeyup="filterProducts()">
                     </div>
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-products">
                             <thead>
                                 <tr>
                                     <th>Thumbnail</th>
@@ -1950,8 +2215,8 @@
 
                 <div class="admin-card">
                     <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 14px;">Active Homepage Banners</h3>
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-banners">
                             <thead><tr><th>Preview</th><th>Actions</th></tr></thead>
                             <tbody id="bannerList"></tbody>
                         </table>
@@ -1972,8 +2237,8 @@
                     <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">
                         <i class="fa-solid fa-money-bill-transfer" style="color:var(--accent-emerald); margin-right:6px;"></i> Withdrawal Requests
                     </h3>
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-payouts">
                             <thead>
                                 <tr>
                                     <th>Partner Profile</th>
@@ -1994,8 +2259,8 @@
                     <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">
                         <i class="fa-solid fa-id-card-clip" style="color:var(--accent); margin-right:6px;"></i> Partner Applications
                     </h3>
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-affiliates">
                             <thead>
                                 <tr>
                                     <th>Applicant Details</th>
@@ -2028,8 +2293,8 @@
                 </div>
 
                 <div class="admin-card">
-                    <div class="table-responsive">
-                        <table>
+                    <div class="table-responsive table-cardify">
+                        <table class="tbl-users">
                             <thead>
                                 <tr>
                                     <th>Customer Name</th>
@@ -2175,9 +2440,20 @@ window.logoutAdmin = () => {
 window.toggleMobileSidebar = () => {
     const sidebar = document.getElementById('desktopSidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    if (sidebar) sidebar.classList.toggle('mobile-open');
-    if (overlay) overlay.classList.toggle('active');
+    const isOpen = sidebar ? sidebar.classList.toggle('mobile-open') : false;
+    if (overlay) overlay.classList.toggle('active', isOpen);
+    document.body.classList.toggle('sidebar-open', isOpen);
 };
+
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) {
+        const sidebar = document.getElementById('desktopSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (sidebar) sidebar.classList.remove('mobile-open');
+        if (overlay) overlay.classList.remove('active');
+        document.body.classList.remove('sidebar-open');
+    }
+});
 
 window.addEventListener('load', () => {
     checkAdminPasscode();
@@ -2838,6 +3114,7 @@ window.openTab = (tabId, element) => {
     if (sidebar && sidebar.classList.contains('mobile-open')) {
         sidebar.classList.remove('mobile-open');
         if (overlay) overlay.classList.remove('active');
+        document.body.classList.remove('sidebar-open');
     }
 
     if (tabId === 'orders' && window.clearOrdersNavBadge) {
@@ -4079,7 +4356,7 @@ function renderOrderRow(container, o, path) {
             </div>
         </td>
         <td>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <div class="order-row-actions" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <button style="background:var(--primary); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;" onclick="viewFullOrderDetails('${path}')">
                     <i class="fa fa-eye"></i> Details
                 </button>
@@ -4260,8 +4537,8 @@ function renderReturnCard(container, o, path) {
     const returnProofImg = resolveProofUrl(o.returnProductImage || o.returnImage || o.returnPhoto || '');
     
     container.innerHTML += `
-    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+    <div class="return-card" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <div class="return-card-head" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <div>
                 <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted);">REF #${esc(fullOrderId)}</span>
                 <h4 style="font-size: 0.95rem; color: var(--text-main); margin-top: 2px;">Customer: ${esc(o.customerName || 'N/A')}</h4>
@@ -4273,7 +4550,7 @@ function renderReturnCard(container, o, path) {
                 ${esc(currentStatus)}
             </span>
         </div>
-        <div style="display:flex; gap:10px; align-items:center;">
+        <div class="return-product-row" style="display:flex; gap:10px; align-items:center;">
             <img ${imgFallbackAttrs(returnImg)} class="admin-prod-img" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" alt="${escapeImgAttr(returnTitle)}" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnImg)}'))">
             <div style="min-width:0;"><p style="font-size:13.5px; font-weight:700; word-break:break-word;">${esc(returnTitle)}</p></div>
         </div>
@@ -4287,7 +4564,7 @@ function renderReturnCard(container, o, path) {
         ${returnProofImg ? `
         <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
             <p style="font-weight: 700; color: #2563eb; margin-bottom: 8px;"><i class="fa-solid fa-camera"></i> PRODUCT PHOTO (CUSTOMER UPLOADED)</p>
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div class="return-photo-row" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <img ${imgFallbackAttrs(returnProofImg)} style="width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; background: #f8fafc;" alt="Customer return product photo" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnProofImg)}'))">
                 <button type="button" onclick="viewProof(decodeURIComponent('${jsUrlArg(returnProofImg)}'))" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa fa-image"></i> View Full Photo
@@ -4296,20 +4573,20 @@ function renderReturnCard(container, o, path) {
         </div>` : ''}
         <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.82rem;">
             <p style="font-weight: 700; color: #ef4444; margin-bottom: 6px;"><i class="fa-solid fa-money-bill-transfer"></i> REFUND DETAILS</p>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
+            <div class="return-refund-row" style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
                 <span style="color:var(--text-muted);">Amount to Refund:</span>
                 <span style="font-weight: 800; color:#10b981;">₹${esc(o.price || '0')}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
+            <div class="return-refund-row" style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
                 <span style="color:var(--text-muted);">Method:</span>
                 <span style="font-weight: 600; text-align: right;">${esc(refundMethod)}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; gap: 8px;">
+            <div class="return-refund-row" style="display: flex; justify-content: space-between; gap: 8px;">
                 <span style="color:var(--text-muted);">Payee UPI/Account:</span>
                 <span style="font-weight: 800; font-family: monospace; color:#0f172a; word-break: break-all; text-align: right;">${esc(refundDetails)}</span>
             </div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <div class="return-card-actions" style="display: flex; gap: 8px; margin-top: 4px;">
             ${currentStatus === 'Return Requested' ? `
                 <button onclick="approveRefund('${path}')" style="flex: 1; background: #10b981; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
                     <i class="fa-solid fa-circle-check"></i> Approve & Refund Complete
@@ -5178,8 +5455,8 @@ function renderAllComplaints() {
         const cleanPhone = String(customerPhone).replace(/[^0-9]/g, '');
 
         container.innerHTML += `
-        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-xs);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed var(--border); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+        <div class="complaint-card" style="background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-xs);">
+            <div class="complaint-card-head" style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed var(--border); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span style="font-size: 11px; font-weight: 800; color: #2563eb; background: #eff6ff; padding: 3px 8px; border-radius: 6px;">
@@ -5192,7 +5469,7 @@ function renderAllComplaints() {
                         ` : ''}
                     </div>
                     <h4 style="font-size: 15px; font-weight: 800; color: var(--primary); margin-top: 6px;">${category}</h4>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                    <p class="complaint-user-line" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
                         <strong>User:</strong> <span style="color:var(--text-main); font-weight:700;">${customerName}</span> | 
                         <strong>Phone:</strong> <span style="color:#2563eb; font-weight:700;">${customerPhone || 'N/A'}</span>
                         ${customerEmail ? ` | <strong>Email:</strong> ${customerEmail}` : ''}
@@ -5218,10 +5495,10 @@ function renderAllComplaints() {
                 ` : ''}
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; flex-wrap: wrap; gap: 8px;">
+            <div class="complaint-card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; flex-wrap: wrap; gap: 8px;">
                 <small style="color: var(--text-muted); font-weight: 600;"><i class="fa fa-clock"></i> ${dateStr}</small>
                 
-                <div style="display: flex; gap: 8px; flex-wrap:wrap; align-items:center;">
+                <div class="complaint-card-actions" style="display: flex; gap: 8px; flex-wrap:wrap; align-items:center;">
                     ${cleanPhone ? `
                         <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hello ${customerName}, CartPrime Customer Support regarding your inquiry (${category}): `)}" target="_blank" class="btn-table-wa" title="Reply on WhatsApp">
                             <i class="fa-brands fa-whatsapp"></i> WhatsApp Reply
