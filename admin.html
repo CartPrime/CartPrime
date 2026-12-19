@@ -2312,13 +2312,41 @@
                     <input type="text" id="pTitle" placeholder="Full descriptive title displayed on product page">
                     
                     <label>CATEGORY</label>
-                    <select id="pCategory">
+                    <select id="pCategory" onchange="toggleCustomCategory()">
                         <option value="" disabled selected>SELECT CATEGORY</option>
-                        <option value="Gadgets">Gadgets & Tech</option>
-                        <option value="Fashion">Fashion & Apparel</option>
-                        <option value="Watches">Luxury & Smart Watches</option>
-                        <option value="Accessories">Accessories</option>
+                        <optgroup label="Gadgets & Tech">
+                            <option value="Gadgets">Gadgets &amp; Tech</option>
+                            <option value="Electronics">Electronics &amp; Audio</option>
+                            <option value="Mobile Accessories">Mobile &amp; Smart Accessories</option>
+                            <option value="Home Appliances">Home Appliances</option>
+                        </optgroup>
+                        <optgroup label="Fashion & Lifestyle">
+                            <option value="Fashion">Fashion &amp; Apparel</option>
+                            <option value="Footwear">Footwear &amp; Shoes</option>
+                            <option value="Watches">Luxury &amp; Smart Watches</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Bags & Luggage">Bags &amp; Luggage</option>
+                            <option value="Jewellery">Jewellery</option>
+                        </optgroup>
+                        <optgroup label="Home & Living">
+                            <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                            <option value="Furniture">Furniture &amp; Decor</option>
+                            <option value="Grocery">Grocery &amp; Daily Needs</option>
+                            <option value="Beauty">Beauty &amp; Personal Care</option>
+                            <option value="Health">Health &amp; Wellness</option>
+                        </optgroup>
+                        <optgroup label="Kids, Sports & More">
+                            <option value="Kids & Toys">Kids &amp; Toys</option>
+                            <option value="Sports & Fitness">Sports &amp; Fitness</option>
+                            <option value="Stationery">Stationery &amp; Office</option>
+                            <option value="Automobile">Car &amp; Bike Accessories</option>
+                            <option value="Gift & Combos">Gift &amp; Combos</option>
+                        </optgroup>
+                        <optgroup label="Other">
+                            <option value="__custom__">➕ Custom Category (type your own)</option>
+                        </optgroup>
                     </select>
+                    <input type="text" id="pCategoryCustom" placeholder="Type custom category name..." style="display: none; margin-top: -8px;">
 
                     <div class="size-picker" id="sizePicker" onchange="updateSizeSummary()">
                         <div class="size-picker-head">
@@ -4129,6 +4157,37 @@ const restoreSizeSelection = (savedSizes) => {
     window.updateSizeSummary();
 };
 
+window.toggleCustomCategory = () => {
+    const sel = document.getElementById('pCategory');
+    const custom = document.getElementById('pCategoryCustom');
+    if (!sel || !custom) return;
+    const isCustom = sel.value === '__custom__';
+    custom.style.display = isCustom ? 'block' : 'none';
+    if (!isCustom) custom.value = "";
+};
+
+window.setCategoryValue = (cat) => {
+    const sel = document.getElementById('pCategory');
+    const custom = document.getElementById('pCategoryCustom');
+    if (!sel || !custom) return;
+    const val = (cat || "").trim();
+    if (!val) {
+        sel.value = "";
+        custom.value = "";
+        window.toggleCustomCategory();
+        return;
+    }
+    const exists = Array.from(sel.options).some(o => o.value === val && o.value !== '__custom__');
+    if (exists) {
+        sel.value = val;
+        custom.value = "";
+    } else {
+        sel.value = '__custom__';
+        custom.value = val;
+    }
+    window.toggleCustomCategory();
+};
+
 window.saveProduct = async () => {
     const saveBtn = document.getElementById('saveBtn');
     const key = document.getElementById('editKey').value;
@@ -4150,7 +4209,14 @@ window.saveProduct = async () => {
 
     const pName = document.getElementById('pName').value.trim();
     const pPrice = document.getElementById('pPrice').value.trim();
-    const pCategory = document.getElementById('pCategory').value;
+    let pCategory = document.getElementById('pCategory').value;
+    if (pCategory === '__custom__') {
+        pCategory = (document.getElementById('pCategoryCustom').value || "").trim();
+        if (!pCategory) {
+            Swal.fire('Error', 'Custom category name type cheyyu', 'error');
+            return;
+        }
+    }
 
     if (!pName || !pPrice || !pCategory || imageLinks.length === 0) {
         Swal.fire('Error', 'Name, Category, Price, kurache oru Image URL venam', 'error');
@@ -5814,7 +5880,8 @@ window.editProduct = (key) => {
         document.getElementById('editKey').value = key;
         document.getElementById('pName').value = p.name || "";
         document.getElementById('pTitle').value = p.title || "";
-        document.getElementById('pCategory').value = p.category || ""; 
+        if (window.setCategoryValue) window.setCategoryValue(p.category || "");
+        else document.getElementById('pCategory').value = p.category || ""; 
         document.getElementById('pMrp').value = p.mrp || "";
         document.getElementById('pPrice').value = p.price || "";
         document.getElementById('pShippedFrom').value = p.shippedFrom || "";
@@ -5875,7 +5942,8 @@ window.resetForm = () => {
     document.getElementById('meeshoUrl').value = "";
     document.getElementById('pName').value = "";
     document.getElementById('pTitle').value = "";
-    document.getElementById('pCategory').value = ""; 
+    if (window.setCategoryValue) window.setCategoryValue("");
+    else document.getElementById('pCategory').value = ""; 
     document.getElementById('pMrp').value = "";
     document.getElementById('pPrice').value = "";
     document.getElementById('pShippedFrom').value = "";
