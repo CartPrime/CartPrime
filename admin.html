@@ -1891,6 +1891,78 @@
             .size-option { padding: 6px 9px; font-size: 12px; }
         }
 
+        /* ============================================================
+           DASHBOARD: PRODUCTS BY CATEGORY BREAKDOWN (V5)
+           ============================================================ */
+        .cat-breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cat-breakdown-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }
+        .cat-breakdown-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .cat-breakdown-main { flex: 1; min-width: 0; }
+        .cat-breakdown-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .cat-breakdown-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow-wrap: anywhere;
+        }
+        .cat-breakdown-count {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .cat-breakdown-count strong {
+            color: var(--primary);
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+        .cat-breakdown-bar {
+            height: 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+        .cat-breakdown-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            transition: width 0.35s ease;
+        }
+        @media (max-width: 600px) {
+            .cat-breakdown-row { padding: 9px 10px; gap: 10px; }
+            .cat-breakdown-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 12px; }
+        }
+
     </style>
 </head>
 <body>
@@ -2090,6 +2162,21 @@
                             <h3><i class="fa-solid fa-chart-area" style="color:#10b981; margin-right:6px;"></i> Daily Revenue (Past 7 Days)</h3>
                         </div>
                         <div style="position: relative; height: 100%; width: 100%;"><canvas id="earningsChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="admin-card" id="categoryBreakdownCard">
+                    <div class="section-header" style="margin-bottom:14px;">
+                        <div>
+                            <h2 style="font-weight: 800; font-size: 17px; color: var(--primary); display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-tags" style="color:var(--accent);"></i> Products by Category
+                            </h2>
+                            <p class="tab-subtitle" style="margin-top:3px;">Live count of catalog products in each category</p>
+                        </div>
+                        <span class="size-count-chip" id="categoryTotalChip">0 categories · 0 products</span>
+                    </div>
+                    <div id="categoryBreakdownList" class="cat-breakdown-list">
+                        <p style="color: var(--text-muted); font-weight: 600;">Loading categories...</p>
                     </div>
                 </div>
 
@@ -5718,6 +5805,44 @@ window.shipOrderWithDate = async (path) => {
     }
 };
 
+function renderCategoryBreakdown(categoryCounts, totalProducts) {
+    const list = document.getElementById('categoryBreakdownList');
+    const chip = document.getElementById('categoryTotalChip');
+    if (!list) return;
+
+    const entries = Object.entries(categoryCounts || {})
+        .filter(([, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+    if (chip) {
+        chip.textContent = `${entries.length} categor${entries.length === 1 ? 'y' : 'ies'} · ${totalProducts || 0} product${(totalProducts || 0) === 1 ? '' : 's'}`;
+    }
+
+    if (entries.length === 0) {
+        list.innerHTML = `<p style="color: var(--text-muted); font-weight: 600; margin: 0;">No products added yet.</p>`;
+        return;
+    }
+
+    const total = entries.reduce((sum, [, count]) => sum + count, 0);
+    const maxCount = Math.max(...entries.map(([, count]) => count), 1);
+
+    list.innerHTML = entries.map(([name, count]) => {
+        const sharePct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const barWidth = Math.max(6, Math.round((count / maxCount) * 100));
+        return `
+        <div class="cat-breakdown-row">
+            <div class="cat-breakdown-icon"><i class="fa-solid fa-tag"></i></div>
+            <div class="cat-breakdown-main">
+                <div class="cat-breakdown-top">
+                    <span class="cat-breakdown-name">${esc(name)}</span>
+                    <span class="cat-breakdown-count"><strong>${count}</strong> product${count === 1 ? '' : 's'} · ${sharePct}%</span>
+                </div>
+                <div class="cat-breakdown-bar"><div class="cat-breakdown-fill" style="width: ${barWidth}%;"></div></div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
 onValue(ref(db, 'products'), snap => {
     const list = document.getElementById('manageProductList');
     const waProductSelect = document.getElementById('waProductSelect');
@@ -5730,12 +5855,15 @@ onValue(ref(db, 'products'), snap => {
     globalProductsCache = {};
     adminProductImages = { byId: {}, byName: {} };
     let totalProductsCount = 0;
+    const categoryCounts = {};
     
     if (snap.exists()) {
         snap.forEach(child => {
             totalProductsCount++;
             const p = child.val() || {};
             const pKey = child.key;
+            const categoryName = String(p.category || '').trim() || 'Uncategorized';
+            categoryCounts[categoryName] = (categoryCounts[categoryName] || 0) + 1;
             globalProductsCache[pKey] = { ...p, key: pKey };
             indexCatalogProduct(pKey, p);
 
@@ -5776,6 +5904,7 @@ onValue(ref(db, 'products'), snap => {
     }
     const totalProdStat = document.getElementById('stat-total-products');
     if (totalProdStat) totalProdStat.innerText = totalProductsCount;
+    renderCategoryBreakdown(categoryCounts, totalProductsCount);
     refreshReturnCards();
 });
 
